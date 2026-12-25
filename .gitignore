@@ -1,0 +1,57 @@
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+web/.env.local
+*.local
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Node / Web
+node_modules/
+web/dist/
+dist/
+*.tsbuildinfo
+
+# Flutter / Mobile
+mobile/.dart_tool/
+mobile/.packages
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/key.properties
+mobile/ios/Pods/
+
+# Uploads / local temp / IDE / OS
+backend/uploads/
+uploads/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

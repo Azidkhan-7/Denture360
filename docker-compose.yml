@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dcc-postgres
+    environment:
+      POSTGRES_DB: denture_care_connect
+      POSTGRES_USER: dcc_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dcc_dev_password_change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - dcc_pg_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dcc_user -d denture_care_connect"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dcc-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://dcc_user:${POSTGRES_PASSWORD:-dcc_dev_password_change_me}@postgres:5432/denture_care_connect
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CHANGE_ME_BEFORE_PROD_DEPLOYMENT_MIN_32_CHARS}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      RFID_ADAPTER_MODE: simulated
+      NOTIFICATION_PROVIDER: dev
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  dcc_pg_data:
