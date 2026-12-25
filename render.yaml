@@ -1,0 +1,34 @@
+databases:
+  - name: denture360-db
+    databaseName: denture360
+    user: denture360
+    plan: free
+
+services:
+  - type: web
+    name: denture360-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_NAME
+        value: Denture 360
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: denture360-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+      - key: RFID_ADAPTER_MODE
+        value: simulated
+      - key: NOTIFICATION_PROVIDER
+        value: dev
