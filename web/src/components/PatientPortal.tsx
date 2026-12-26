@@ -8,7 +8,6 @@ import {
   Radio,
   Sun,
   MessageSquareWarning,
-  BookOpen,
   PlayCircle,
   History,
   Box,
@@ -49,7 +48,7 @@ import {
 } from 'recharts';
 import { QRCodeSVG } from 'qrcode.react';
 import { apiRequest, formatDateTime, formatShortDate, formatTime12h } from '../lib/api';
-import { DoctorSummary, EducationItem, PatientProfile } from '../types';
+import { DoctorSummary, PatientProfile } from '../types';
 import { DentureStudio } from './denture3d/DentureStudio';
 import { NavItem, PortalShell } from './PortalShell';
 import { RfidTrackingPanel } from './RfidTrackingPanel';
@@ -80,7 +79,6 @@ type PatientSection =
   | 'caregivers'
   | 'history'
   | 'videos'
-  | 'learn'
   | 'profile';
 
 function computeLocalReminder(hhmm: string, minsBefore: number): string {
@@ -128,8 +126,6 @@ export const PatientPortal: React.FC = () => {
   const [history, setHistory] = useState<any[]>([]);
   const [historyFilter, setHistoryFilter] = useState<string>('all');
   const [caregivers, setCaregivers] = useState<any[]>([]);
-  const [education, setEducation] = useState<EducationItem[]>([]);
-  const [eduLangFilter, setEduLangFilter] = useState<string>('all');
   const [discomfortLogs, setDiscomfortLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; msg: string } | null>(null);
@@ -201,7 +197,7 @@ export const PatientPortal: React.FC = () => {
         voice_guidance_enabled: p.voice_guidance_enabled,
       });
 
-      const [t, act, s, r, a, d, q, pos, h, c, edu, disc] = await Promise.all([
+      const [t, act, s, r, a, d, q, pos, h, c, disc] = await Promise.all([
         apiRequest('/tasks/today'),
         apiRequest(`/patients/${p.id}/activity?days=7`).catch(() => null),
         apiRequest('/sleep-schedule'),
@@ -212,7 +208,6 @@ export const PatientPortal: React.FC = () => {
         apiRequest('/positivity/today'),
         apiRequest<any[]>(`/patients/${p.id}/history`),
         apiRequest<any[]>('/patients/me/caregivers'),
-        apiRequest<EducationItem[]>('/education'),
         apiRequest<any[]>(`/patients/${p.id}/discomfort`),
       ]);
       setTasksData(t);
@@ -233,7 +228,6 @@ export const PatientPortal: React.FC = () => {
       setPositivity(pos);
       setHistory(h);
       setCaregivers(c);
-      setEducation(edu);
       setDiscomfortLogs(disc);
     } catch (err: any) {
       notify('error', err.message);
@@ -501,7 +495,6 @@ export const PatientPortal: React.FC = () => {
     { id: 'caregivers', label: 'Caregivers', icon: <Users className="w-4 h-4" /> },
     { id: 'history', label: 'Dental History', icon: <History className="w-4 h-4" /> },
     { id: 'videos', label: 'Video Learning Hub', icon: <PlayCircle className="w-4 h-4" /> },
-    { id: 'learn', label: 'Learning Centre', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'profile', label: 'My Profile', icon: <UserCog className="w-4 h-4" /> },
   ];
 
@@ -545,7 +538,6 @@ export const PatientPortal: React.FC = () => {
   const hour = new Date().getHours();
   const greetingPrefix = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
-  const filteredEdu = eduLangFilter === 'all' ? education : education.filter((e) => e.language === eduLangFilter);
   const filteredHistory =
     historyFilter === 'all' ? history : history.filter((h) => h.record_type === historyFilter);
   const historyTypes = Array.from(new Set(history.map((h) => h.record_type)));
@@ -2100,50 +2092,6 @@ export const PatientPortal: React.FC = () => {
 
           {/* 12. VIDEO LEARNING HUB */}
           {section === 'videos' && <VideoLearningHub />}
-
-          {/* 13. LEARNING CENTRE */}
-          {section === 'learn' && (
-            <div className="space-y-6">
-              <PageHeading
-                title="Learning Centre"
-                description="Educational denture care guides in English, Hindi, and Marathi — always follow your dentist’s advice first."
-              />
-              <div className="flex flex-wrap gap-2">
-                {(['all', 'en', 'hi', 'mr'] as const).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setEduLangFilter(l)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-                      eduLangFilter === l
-                        ? 'bg-deep-teal text-white border-deep-teal'
-                        : 'bg-white border-warm-border text-charcoal hover:bg-soft-cream'
-                    }`}
-                  >
-                    {l === 'all' ? 'All languages' : l === 'en' ? 'English' : l === 'hi' ? 'हिन्दी' : 'मराठी'}
-                  </button>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {filteredEdu.map((e) => (
-                  <article key={e.id} className="d360-card p-6 flex flex-col justify-between gap-3">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-xs font-bold text-deep-teal bg-light-mint border border-mint-border px-2.5 py-0.5 rounded-full capitalize">
-                          {e.category.replace('_', ' ')}
-                        </span>
-                        <span className="text-xs uppercase font-medium text-muted-grey tabular-nums">
-                          {e.language} · {e.reading_minutes} min
-                        </span>
-                      </div>
-                      <h2 className="font-display text-lg font-bold text-charcoal leading-snug">{e.title}</h2>
-                      <p className="text-sm text-muted-grey mt-2 leading-relaxed">{e.body}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* 13. PATIENT PROFILE & DENTAL HISTORY */}
           {section === 'profile' && (
