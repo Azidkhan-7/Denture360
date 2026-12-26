@@ -200,3 +200,74 @@ export interface YouTubeSearchCandidate {
   appears_reputable_source: boolean;
   already_in_library?: boolean;
 }
+
+export type PositivityLang = 'en' | 'hi' | 'mr';
+export type PositivityMood = 'very_happy' | 'happy' | 'okay' | 'low' | 'stressed';
+export type PositivityPreference = 'encouragement' | 'self_care' | 'confidence' | 'denture_adjustment';
+
+export interface PositivityGeneratedItem {
+  id: string;
+  content_type: 'thought' | 'challenge' | 'gratitude_prompt' | 'affirmation';
+  language: PositivityLang;
+  mood_context?: string | null;
+  preference_context?: string | null;
+  content_text: string;
+  challenge_title?: string | null;
+  challenge_category?: string | null;
+  source: 'gemini' | 'fallback';
+  model_name?: string | null;
+  safety_notice?: string | null;
+  is_favorite: boolean;
+  is_completed: boolean;
+  completed_at?: string | null;
+  created_at: string;
+}
+
+export interface PositivityProgress {
+  completed_challenges: number;
+  journal_entries: number;
+  journal_sessions: number;
+  saved_thoughts: number;
+  mood_check_ins: number;
+  active_days_last_30: number;
+  current_streak_days: number;
+  best_streak_days: number;
+}
+
+export interface PositivityDashboard {
+  language: PositivityLang;
+  greeting_name: string;
+  gemini_configured: boolean;
+  daily_refresh_used: number;
+  daily_refresh_limit: number;
+  disclaimer: string;
+  today_thought: PositivityGeneratedItem & { cached?: boolean };
+  today_challenge: PositivityGeneratedItem & { cached?: boolean };
+  gratitude_prompt: PositivityGeneratedItem;
+  today_affirmation: PositivityGeneratedItem;
+  latest_mood: {
+    id: string;
+    mood: string;
+    note?: string | null;
+    log_date: string;
+    created_at: string;
+  } | null;
+  today_journal_count: number;
+  saved_preview: PositivityGeneratedItem[];
+  progress: PositivityProgress;
+}
+
+export interface GratitudeEntry {
+  id: string;
+  session_date: string;
+  slot_number: number;
+  prompt_text?: string | null;
+  entry_text: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GratitudeSession {
+  session_date: string;
+  entries: GratitudeEntry[];
+}

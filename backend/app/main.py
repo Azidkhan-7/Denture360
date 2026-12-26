@@ -13,6 +13,7 @@ from app.routers import (
     appointments,
     auth,
     caregivers,
+    daily_positivity,
     doctors,
     hygiene,
     notifications,
@@ -64,6 +65,7 @@ app.include_router(reminders.router, prefix=prefix)
 app.include_router(qr.router, prefix=prefix)
 app.include_router(rfid.router, prefix=prefix)
 app.include_router(videos.router, prefix=prefix)
+app.include_router(daily_positivity.router, prefix=prefix)
 app.include_router(wellness.router, prefix=prefix)
 app.include_router(notifications.router, prefix=prefix)
 app.include_router(admin.router, prefix=prefix)

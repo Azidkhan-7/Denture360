@@ -767,3 +767,91 @@ class YouTubeSearchCache(Base):
     response_json: Mapped[str] = mapped_column(Text, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# ---------------------------------------------------------------------------
+# Daily Positivity with Gemini (additive tables — reuses mood_logs directly)
+# ---------------------------------------------------------------------------
+
+# 29. positivity_generated_items (dynamic AI/fallback history & cache per user)
+class PositivityGeneratedItem(Base):
+    __tablename__ = "positivity_generated_items"
+    __table_args__ = (
+        CheckConstraint(
+            "content_type IN ('thought','challenge','gratitude_prompt','affirmation')",
+            name="ck_pos_gen_content_type",
+        ),
+        CheckConstraint("language IN ('en','hi','mr')", name="ck_pos_gen_lang"),
+        CheckConstraint("source IN ('gemini','fallback')", name="ck_pos_gen_source"),
+        Index(
+            "ix_pos_gen_user_type_lang_created",
+            "user_id",
+            "content_type",
+            "language",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    content_type: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
+    language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
+    mood_context: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    preference_context: Mapped[Optional[str]] = mapped_column(String(48), nullable=True)
+    content_text: Mapped[str] = mapped_column(Text, nullable=False)
+    challenge_title: Mapped[Optional[str]] = mapped_column(String(140), nullable=True)
+    challenge_category: Mapped[Optional[str]] = mapped_column(String(48), nullable=True)
+    source: Mapped[str] = mapped_column(String(24), default="fallback", nullable=False)
+    model_name: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    safety_notice: Mapped[Optional[str]] = mapped_column(String(240), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True, nullable=False)
+
+
+# 30. positivity_saved_thoughts (user's favourite generated thoughts/affirmations)
+class PositivitySavedThought(Base):
+    __tablename__ = "positivity_saved_thoughts"
+    __table_args__ = (
+        UniqueConstraint("user_id", "generated_item_id", name="uq_pos_saved_user_item"),
+        Index("ix_pos_saved_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    generated_item_id: Mapped[str] = mapped_column(
+        ForeignKey("positivity_generated_items.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# 31. positivity_challenge_completions (duplicate-safe completed challenges)
+class PositivityChallengeCompletion(Base):
+    __tablename__ = "positivity_challenge_completions"
+    __table_args__ = (
+        UniqueConstraint("user_id", "generated_item_id", name="uq_pos_challenge_user_item"),
+        Index("ix_pos_challenge_user_done", "user_id", "completed_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    generated_item_id: Mapped[str] = mapped_column(
+        ForeignKey("positivity_generated_items.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    completed_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# 32. gratitude_journal_entries (strictly private owner-only journal, max 3/session)
+class GratitudeJournalEntry(Base, TimestampMixin):
+    __tablename__ = "gratitude_journal_entries"
+    __table_args__ = (
+        CheckConstraint("slot_number BETWEEN 1 AND 3", name="ck_gratitude_slot_range"),
+        UniqueConstraint("user_id", "session_date", "slot_number", name="uq_gratitude_user_date_slot"),
+        Index("ix_gratitude_user_date", "user_id", "session_date"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    session_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    slot_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    prompt_text: Mapped[Optional[str]] = mapped_column(String(280), nullable=True)
+    entry_text: Mapped[str] = mapped_column(Text, nullable=False)

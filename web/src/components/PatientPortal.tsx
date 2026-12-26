@@ -27,12 +27,8 @@ import {
   Clock,
   Sparkles,
   Smile,
-  Feather,
-  Coffee,
-  CloudMoon,
   Activity,
   FileCheck2,
-  Award,
   CheckCircle2,
   Droplets,
 } from 'lucide-react';
@@ -52,6 +48,7 @@ import { DoctorSummary, PatientProfile } from '../types';
 import { DentureStudio } from './denture3d/DentureStudio';
 import { NavItem, PortalShell } from './PortalShell';
 import { RfidTrackingPanel } from './RfidTrackingPanel';
+import { DailyPositivityHub } from './positivity/DailyPositivityHub';
 import { VideoLearningHub } from './video/VideoLearningHub';
 import {
   AlertBox,
@@ -123,6 +120,7 @@ export const PatientPortal: React.FC = () => {
   const [doctors, setDoctors] = useState<DoctorSummary[]>([]);
   const [qrInfo, setQrInfo] = useState<any>(null);
   const [positivity, setPositivity] = useState<any>(null);
+  const [dailyThoughtText, setDailyThoughtText] = useState<string>('');
   const [history, setHistory] = useState<any[]>([]);
   const [historyFilter, setHistoryFilter] = useState<string>('all');
   const [caregivers, setCaregivers] = useState<any[]>([]);
@@ -197,7 +195,7 @@ export const PatientPortal: React.FC = () => {
         voice_guidance_enabled: p.voice_guidance_enabled,
       });
 
-      const [t, act, s, r, a, d, q, pos, h, c, disc] = await Promise.all([
+      const [t, act, s, r, a, d, q, pos, dpDash, h, c, disc] = await Promise.all([
         apiRequest('/tasks/today'),
         apiRequest(`/patients/${p.id}/activity?days=7`).catch(() => null),
         apiRequest('/sleep-schedule'),
@@ -206,6 +204,7 @@ export const PatientPortal: React.FC = () => {
         apiRequest<DoctorSummary[]>('/doctors?verified_only=true'),
         apiRequest('/qr/my-token'),
         apiRequest('/positivity/today'),
+        apiRequest<any>(`/daily-positivity/dashboard?language=${p.preferred_language || 'en'}`).catch(() => null),
         apiRequest<any[]>(`/patients/${p.id}/history`),
         apiRequest<any[]>('/patients/me/caregivers'),
         apiRequest<any[]>(`/patients/${p.id}/discomfort`),
@@ -226,6 +225,9 @@ export const PatientPortal: React.FC = () => {
       if (d.length > 0 && !apptForm.doctor_id) setApptForm((f) => ({ ...f, doctor_id: d[0].id }));
       setQrInfo(q);
       setPositivity(pos);
+      if (dpDash?.today_thought?.content_text) {
+        setDailyThoughtText(dpDash.today_thought.content_text);
+      }
       setHistory(h);
       setCaregivers(c);
       setDiscomfortLogs(disc);
@@ -498,13 +500,13 @@ export const PatientPortal: React.FC = () => {
     { id: 'profile', label: 'My Profile', icon: <UserCog className="w-4 h-4" /> },
   ];
 
-  const todayMsgText = positivity?.today
+  const todayMsgText = dailyThoughtText || (positivity?.today
     ? posLang === 'hi'
       ? positivity.today.message_hi
       : posLang === 'mr'
       ? positivity.today.message_mr
       : positivity.today.message_en
-    : '';
+    : '');
 
   const completionPct = tasksData?.total
     ? Math.round(((tasksData.counts?.completed || 0) / tasksData.total) * 100)
@@ -541,14 +543,6 @@ export const PatientPortal: React.FC = () => {
   const filteredHistory =
     historyFilter === 'all' ? history : history.filter((h) => h.record_type === historyFilter);
   const historyTypes = Array.from(new Set(history.map((h) => h.record_type)));
-
-  const activeMoodChoices = [
-    { id: 'peaceful', label: 'Peaceful', icon: Feather },
-    { id: 'hopeful', label: 'Hopeful', icon: Sparkles },
-    { id: 'comfortable', label: 'Comfortable', icon: Smile },
-    { id: 'tired', label: 'Tired', icon: CloudMoon },
-    { id: 'tender', label: 'Tender', icon: Coffee },
-  ];
 
   const renderTimeline = (items: any[]) =>
     items.length === 0 ? (
@@ -765,14 +759,14 @@ export const PatientPortal: React.FC = () => {
               </section>
 
               {/* Soft Mint Daily Dose of Positivity Strip */}
-              {positivity?.today && (
+              {todayMsgText && (
                 <section className="d360-mint-surface rounded-[20px] border border-mint-border p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-card">
                   <div className="flex items-start gap-4 min-w-0">
                     <span className="w-11 h-11 rounded-2xl bg-deep-teal text-white flex items-center justify-center shrink-0">
                       <Sun className="w-5 h-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-deep-teal">Daily Dose of Positivity</p>
+                      <p className="text-xs font-bold text-deep-teal">Daily Positivity</p>
                       <p className="mt-1 font-display text-lg font-medium text-charcoal leading-snug">
                         “{todayMsgText}”
                       </p>
@@ -784,7 +778,11 @@ export const PatientPortal: React.FC = () => {
                         <button
                           key={l}
                           type="button"
-                          onClick={() => setPosLang(l)}
+                          onClick={async () => {
+                            setPosLang(l);
+                            const dp = await apiRequest<any>(`/daily-positivity/dashboard?language=${l}`).catch(() => null);
+                            if (dp?.today_thought?.content_text) setDailyThoughtText(dp.today_thought.content_text);
+                          }}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                             posLang === l ? 'bg-deep-teal text-white' : 'text-muted-grey hover:text-charcoal'
                           }`}
@@ -800,6 +798,13 @@ export const PatientPortal: React.FC = () => {
                     >
                       <Volume2 className="w-4 h-4" />
                       Listen Aloud
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSection('positivity')}
+                      className="d360-btn-secondary px-4 py-2.5 text-sm"
+                    >
+                      Open Hub
                     </button>
                   </div>
                 </section>
@@ -1760,105 +1765,12 @@ export const PatientPortal: React.FC = () => {
             </div>
           )}
 
-          {/* 8. DAILY DOSE OF POSITIVITY */}
-          {section === 'positivity' && positivity?.today && (
-            <div className="space-y-6">
-              <PageHeading
-                title="Daily Dose of Positivity"
-                description="A quiet, uplifting reflection every day in English, Hindi, and Marathi."
-              />
-
-              <div className="relative overflow-hidden rounded-[28px] d360-mint-surface border border-mint-border p-8 sm:p-12 text-center shadow-card max-w-3xl">
-                <svg
-                  className="pointer-events-none absolute -right-10 -bottom-10 w-56 h-56"
-                  style={{ color: 'rgba(21, 94, 99, 0.11)' }}
-                  viewBox="0 0 200 200"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle cx="120" cy="120" r="82" stroke="currentColor" strokeWidth="1.5" />
-                  <circle cx="120" cy="120" r="56" stroke="currentColor" strokeWidth="1.2" />
-                  <path d="M40 160C70 110 110 70 175 45" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                </svg>
-
-                <div className="relative z-10 space-y-6">
-                  <div className="inline-flex p-1 rounded-full bg-white border border-mint-border shadow-sm">
-                    {(['en', 'hi', 'mr'] as const).map((l) => (
-                      <button
-                        key={l}
-                        type="button"
-                        onClick={() => setPosLang(l)}
-                        className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
-                          posLang === l ? 'bg-deep-teal text-white' : 'text-charcoal hover:bg-soft-cream'
-                        }`}
-                      >
-                        {l === 'en' ? 'English' : l === 'hi' ? 'हिन्दी' : 'मराठी'}
-                      </button>
-                    ))}
-                  </div>
-
-                  <p className="font-display text-2xl sm:text-3xl font-semibold text-charcoal leading-[1.3] max-w-2xl mx-auto">
-                    “{todayMsgText}”
-                  </p>
-
-                  <p className="text-xs font-medium text-deep-teal/80">
-                    {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  </p>
-
-                  <div className="flex flex-wrap justify-center gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => speakText(todayMsgText, posLang)}
-                      className="d360-btn-primary px-6 py-3 text-sm"
-                    >
-                      <Volume2 className="w-4 h-4" /> Listen Aloud
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await apiRequest(`/positivity/${positivity.today.id}/favorite`, { method: 'POST' });
-                        setPositivity(await apiRequest('/positivity/today'));
-                        pushToast('success', positivity.today.is_favorite ? 'Removed from saved reflections.' : 'Saved to your favourites.');
-                      }}
-                      className="d360-btn-secondary px-5 py-3 text-sm text-deep-teal border-mint-border"
-                    >
-                      <Heart className={`w-4 h-4 ${positivity.today.is_favorite ? 'fill-deep-teal' : ''}`} />
-                      {positivity.today.is_favorite ? 'Saved' : 'Save Favourite'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="d360-card-cream p-6 max-w-3xl space-y-3">
-                <h2 className="font-display text-base font-bold text-charcoal">How are you feeling today? (optional)</h2>
-                <div className="flex flex-wrap gap-2.5">
-                  {activeMoodChoices.map((m) => {
-                    const Icon = m.icon;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={async () => {
-                          await apiRequest('/positivity/mood', { method: 'POST', body: JSON.stringify({ mood: m.id }) });
-                          notify('success', `Mood recorded gently as ${m.label.toLowerCase()}.`);
-                        }}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-warm-border hover:border-deep-teal hover:bg-light-mint/50 text-sm font-semibold text-charcoal transition"
-                      >
-                        <Icon className="w-4 h-4 text-deep-teal" aria-hidden="true" />
-                        {m.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="d360-hero-surface rounded-[20px] p-5 text-white max-w-3xl flex items-start gap-3.5">
-                <Award className="w-5 h-5 text-light-mint shrink-0 mt-0.5" />
-                <p className="text-sm text-light-mint/[0.92] leading-relaxed">
-                  Adjusting to new complete or partial dentures takes patience. Reading aloud for a few minutes and enjoying softer foods first builds steady comfort day by day.
-                </p>
-              </div>
-            </div>
+          {/* 8. DAILY POSITIVITY (Gemini-powered personal wellness hub) */}
+          {section === 'positivity' && (
+            <DailyPositivityHub
+              initialLanguage={posLang}
+              onThoughtUpdated={setDailyThoughtText}
+            />
           )}
 
           {/* 9. REPORT DISCOMFORT */}

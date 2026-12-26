@@ -45,6 +45,13 @@ class Settings(BaseSettings):
     YOUTUBE_CACHE_TTL_SECONDS: int = 3600
     YOUTUBE_SEARCH_DAILY_LIMIT: int = 60
 
+    # Google Gemini API (Daily Positivity — backend only, NEVER expose to frontend)
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash-lite"
+    GEMINI_CACHE_TTL_SECONDS: int = 14400
+    GEMINI_DAILY_REFRESH_LIMIT: int = 20
+    GEMINI_TIMEOUT_SECONDS: int = 10
+
     UPLOAD_DIR: str = str(Path(__file__).resolve().parent.parent / "uploads")
 
     def resolved_jwt_secret(self) -> str:
