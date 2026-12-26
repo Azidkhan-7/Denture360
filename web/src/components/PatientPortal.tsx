@@ -9,6 +9,7 @@ import {
   Sun,
   MessageSquareWarning,
   BookOpen,
+  PlayCircle,
   History,
   Box,
   Users,
@@ -52,6 +53,7 @@ import { DoctorSummary, EducationItem, PatientProfile } from '../types';
 import { DentureStudio } from './denture3d/DentureStudio';
 import { NavItem, PortalShell } from './PortalShell';
 import { RfidTrackingPanel } from './RfidTrackingPanel';
+import { VideoLearningHub } from './video/VideoLearningHub';
 import {
   AlertBox,
   EmptyState,
@@ -77,6 +79,7 @@ type PatientSection =
   | 'discomfort'
   | 'caregivers'
   | 'history'
+  | 'videos'
   | 'learn'
   | 'profile';
 
@@ -497,6 +500,7 @@ export const PatientPortal: React.FC = () => {
     { id: 'discomfort', label: 'Report Discomfort', icon: <MessageSquareWarning className="w-4 h-4" /> },
     { id: 'caregivers', label: 'Caregivers', icon: <Users className="w-4 h-4" /> },
     { id: 'history', label: 'Dental History', icon: <History className="w-4 h-4" /> },
+    { id: 'videos', label: 'Video Learning Hub', icon: <PlayCircle className="w-4 h-4" /> },
     { id: 'learn', label: 'Learning Centre', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'profile', label: 'My Profile', icon: <UserCog className="w-4 h-4" /> },
   ];
@@ -2094,7 +2098,10 @@ export const PatientPortal: React.FC = () => {
             </div>
           )}
 
-          {/* 12. LEARNING CENTRE */}
+          {/* 12. VIDEO LEARNING HUB */}
+          {section === 'videos' && <VideoLearningHub />}
+
+          {/* 13. LEARNING CENTRE */}
           {section === 'learn' && (
             <div className="space-y-6">
               <PageHeading

@@ -143,3 +143,60 @@ export interface NotificationItem {
   is_simulated: boolean;
   created_at: string;
 }
+
+export interface VideoCategory {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  icon_key: string;
+  sort_order: number;
+  video_count: number;
+}
+
+export interface EducationalVideoItem {
+  id: string;
+  youtube_video_id: string;
+  category_id: string;
+  category_slug: string;
+  category_name: string;
+  title: string;
+  description: string;
+  thumbnail_url: string;
+  channel_name: string;
+  channel_id?: string | null;
+  duration_seconds: number;
+  duration_label: string;
+  published_at_youtube?: string | null;
+  is_embeddable: boolean;
+  availability_status: 'available' | 'unavailable' | 'restricted';
+  source_credibility_note?: string | null;
+  disclaimer: string;
+  is_featured: boolean;
+  is_published: boolean;
+  approved_at?: string | null;
+  metadata_refreshed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  is_saved: boolean;
+  is_completed: boolean;
+  last_watched_at?: string | null;
+  watch_count: number;
+  completed_at?: string;
+}
+
+export interface YouTubeSearchCandidate {
+  youtube_video_id: string;
+  title: string;
+  description: string;
+  thumbnail_url: string;
+  channel_name: string;
+  channel_id?: string | null;
+  duration_seconds: number;
+  duration_label: string;
+  published_at_youtube?: string | null;
+  is_embeddable: boolean;
+  availability_status: 'available' | 'unavailable' | 'restricted';
+  appears_reputable_source: boolean;
+  already_in_library?: boolean;
+}

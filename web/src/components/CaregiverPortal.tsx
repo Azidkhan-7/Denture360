@@ -5,6 +5,7 @@ import {
   Calendar,
   Radio,
   Box,
+  PlayCircle,
   UserPlus,
   Moon,
   HeartHandshake,
@@ -29,6 +30,7 @@ import { apiRequest, formatDateTime, formatShortDate, formatTime12h } from '../l
 import { DentureStudio } from './denture3d/DentureStudio';
 import { NavItem, PortalShell } from './PortalShell';
 import { RfidTrackingPanel } from './RfidTrackingPanel';
+import { VideoLearningHub } from './video/VideoLearningHub';
 import {
   AlertBox,
   EmptyState,
@@ -40,7 +42,7 @@ import {
   useToast,
 } from './ui';
 
-type CaregiverSection = 'overview' | 'alerts' | 'appointments' | 'tracking' | 'studio' | 'connect';
+type CaregiverSection = 'overview' | 'alerts' | 'appointments' | 'tracking' | 'studio' | 'videos' | 'connect';
 
 export const CaregiverPortal: React.FC = () => {
   const { pushToast } = useToast();
@@ -130,6 +132,7 @@ export const CaregiverPortal: React.FC = () => {
     { id: 'appointments', label: 'Appointments', icon: <Calendar className="w-4 h-4" /> },
     { id: 'tracking', label: 'Find My Denture', icon: <Radio className="w-4 h-4" /> },
     { id: 'studio', label: '3D Care Guide', icon: <Box className="w-4 h-4" /> },
+    { id: 'videos', label: 'Video Learning Hub', icon: <PlayCircle className="w-4 h-4" /> },
     { id: 'connect', label: 'Add Patient', icon: <UserPlus className="w-4 h-4" /> },
   ];
 
@@ -467,6 +470,10 @@ export const CaregiverPortal: React.FC = () => {
           )}
 
           {section === 'studio' && <DentureStudio initialMode="complete" variant="studio" />}
+
+          {section === 'videos' && (
+            <VideoLearningHub subtitle="Helpful, admin-reviewed videos to support gentle daily denture care for your loved ones." />
+          )}
 
           {section === 'connect' && (
             <div className="space-y-5">

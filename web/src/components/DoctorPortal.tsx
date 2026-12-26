@@ -11,6 +11,7 @@ import {
   FileText,
   Settings,
   Box,
+  PlayCircle,
   Search,
   CheckCircle2,
   Clock,
@@ -36,6 +37,7 @@ import { DoctorSummary, PatientProfile } from '../types';
 import { DentureStudio } from './denture3d/DentureStudio';
 import { NavItem, PortalShell } from './PortalShell';
 import { RfidTrackingPanel } from './RfidTrackingPanel';
+import { VideoLearningHub } from './video/VideoLearningHub';
 import {
   AlertBox,
   EmptyState,
@@ -59,6 +61,7 @@ type DoctorSection =
   | 'tracking'
   | 'notes'
   | 'studio'
+  | 'videos'
   | 'settings';
 
 type PatientTab = 'overview' | 'history' | 'denture' | 'activity' | 'appointments' | 'notes' | 'tracking';
@@ -357,6 +360,7 @@ export const DoctorPortal: React.FC = () => {
     { id: 'tracking', label: 'Denture Tracking', icon: <Radio className="w-4 h-4" /> },
     { id: 'notes', label: 'Clinical Notes', icon: <FileText className="w-4 h-4" /> },
     { id: 'studio', label: '3D Denture Studio', icon: <Box className="w-4 h-4" /> },
+    { id: 'videos', label: 'Video Learning Hub', icon: <PlayCircle className="w-4 h-4" /> },
     { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
   ];
 
@@ -1468,6 +1472,11 @@ export const DoctorPortal: React.FC = () => {
 
           {/* 10. 3D DENTURE STUDIO */}
           {section === 'studio' && <DentureStudio initialMode="rpd" variant="studio" />}
+
+          {/* 10b. VIDEO LEARNING HUB (Read-only for Doctors) */}
+          {section === 'videos' && (
+            <VideoLearningHub subtitle="Review curated patient education videos available across Denture 360. Video curation is managed by platform administrators." />
+          )}
 
           {/* 11. SETTINGS & AVAILABILITY */}
           {section === 'settings' && (

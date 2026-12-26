@@ -10,6 +10,7 @@ from app.models.models import (
     Doctor,
     DoctorAvailability,
     EducationalContent,
+    EducationalVideo,
     FavoriteMessage,
     MoodLog,
     Notification,
@@ -27,6 +28,11 @@ from app.models.models import (
     SleepSchedule,
     TaskLog,
     User,
+    UserSavedVideo,
+    UserVideoCompletion,
+    VideoCategory,
+    VideoWatchHistory,
+    YouTubeSearchCache,
 )
 
 __all__ = [
@@ -58,4 +64,10 @@ __all__ = [
     "FavoriteMessage",
     "MoodLog",
     "AuditLog",
+    "VideoCategory",
+    "EducationalVideo",
+    "UserSavedVideo",
+    "VideoWatchHistory",
+    "UserVideoCompletion",
+    "YouTubeSearchCache",
 ]

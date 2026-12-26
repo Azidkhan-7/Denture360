@@ -113,6 +113,7 @@ export const PortalShell: React.FC<PortalShellProps> = ({
             : 'bg-deep-teal text-white';
 
           const compactNav = navItems.length > 10;
+          const veryCompactNav = navItems.length > 13;
           return (
             <button
               key={item.id}
@@ -123,8 +124,8 @@ export const PortalShell: React.FC<PortalShellProps> = ({
               }}
               aria-current={active ? 'page' : undefined}
               className={`w-full flex items-center justify-between gap-2.5 px-3.5 ${
-                compactNav ? 'py-2' : 'py-2.5'
-              } rounded-xl text-sm transition-all duration-150 ${
+                veryCompactNav ? 'py-1.5 text-[13px]' : compactNav ? 'py-2 text-sm' : 'py-2.5 text-sm'
+              } rounded-xl transition-all duration-150 ${
                 active ? activeCls : idleCls
               }`}
             >

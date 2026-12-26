@@ -5,6 +5,7 @@ import {
   Users,
   Calendar,
   BookOpen,
+  PlayCircle,
   ShieldCheck,
   HeartHandshake,
   Plus,
@@ -26,9 +27,10 @@ import {
 } from 'recharts';
 import { apiRequest, formatDateTime, formatShortDate, formatTime12h } from '../lib/api';
 import { NavItem, PortalShell } from './PortalShell';
+import { AdminVideoManager } from './video/AdminVideoManager';
 import { AlertBox, LoadingSkeleton, PageHeading, StatTile, StatusBadge, useToast } from './ui';
 
-type AdminSection = 'overview' | 'doctors' | 'users' | 'links' | 'appointments' | 'content' | 'audit';
+type AdminSection = 'overview' | 'doctors' | 'users' | 'links' | 'appointments' | 'content' | 'videos' | 'audit';
 
 const PIE_COLORS = ['#155E63', '#3D8B78', '#D59B38', '#899497', '#B94A3E', '#174C49'];
 
@@ -139,6 +141,7 @@ export const AdminPortal: React.FC = () => {
     { id: 'links', label: 'Consent Links', icon: <HeartHandshake className="w-4 h-4" /> },
     { id: 'appointments', label: 'Appointments', icon: <Calendar className="w-4 h-4" /> },
     { id: 'content', label: 'Education CMS', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'videos', label: 'Video Learning Hub', icon: <PlayCircle className="w-4 h-4" /> },
     { id: 'audit', label: 'Audit Logs', icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
@@ -557,6 +560,8 @@ export const AdminPortal: React.FC = () => {
               </div>
             </div>
           )}
+
+          {section === 'videos' && <AdminVideoManager />}
 
           {section === 'audit' && (
             <div className="space-y-5">

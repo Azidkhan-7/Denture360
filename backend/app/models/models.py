@@ -636,3 +636,134 @@ class AuditLog(Base):
     details_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# ---------------------------------------------------------------------------
+# Video Learning Hub (additive tables — leaves educational_content untouched)
+# ---------------------------------------------------------------------------
+
+# 23. video_categories
+class VideoCategory(Base, TimestampMixin):
+    __tablename__ = "video_categories"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    slug: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(String(320), nullable=False)
+    icon_key: Mapped[str] = mapped_column(String(40), default="play-circle", nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    videos: Mapped[list[EducationalVideo]] = relationship(back_populates="category")
+
+
+# 24. educational_videos
+class EducationalVideo(Base, TimestampMixin):
+    __tablename__ = "educational_videos"
+    __table_args__ = (
+        CheckConstraint(
+            "availability_status IN ('available','unavailable','restricted')",
+            name="ck_edu_videos_availability",
+        ),
+        Index("ix_edu_videos_pub_feat_cat", "is_published", "is_featured", "category_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    youtube_video_id: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
+    category_id: Mapped[str] = mapped_column(
+        ForeignKey("video_categories.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(220), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    thumbnail_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    channel_name: Mapped[str] = mapped_column(String(180), nullable=False)
+    channel_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duration_label: Mapped[str] = mapped_column(String(20), default="0:00", nullable=False)
+    published_at_youtube: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_embeddable: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    availability_status: Mapped[str] = mapped_column(String(24), default="available", nullable=False)
+    source_credibility_note: Mapped[Optional[str]] = mapped_column(String(240), nullable=True)
+    disclaimer: Mapped[str] = mapped_column(
+        String(360),
+        default="Videos are for general educational purposes and do not replace professional dental consultation.",
+        nullable=False,
+    )
+    is_featured: Mapped[bool] = mapped_column(Boolean, default=False, index=True, nullable=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False, index=True, nullable=False)
+    approved_by_user_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    metadata_refreshed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by_user_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    category: Mapped[VideoCategory] = relationship(back_populates="videos")
+
+
+# 25. user_saved_videos (Watch Later — private per user)
+class UserSavedVideo(Base):
+    __tablename__ = "user_saved_videos"
+    __table_args__ = (
+        UniqueConstraint("user_id", "video_id", name="uq_user_saved_video"),
+        Index("ix_user_saved_videos_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    video_id: Mapped[str] = mapped_column(
+        ForeignKey("educational_videos.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# 26. video_watch_history (Recently Watched — private per user)
+class VideoWatchHistory(Base):
+    __tablename__ = "video_watch_history"
+    __table_args__ = (
+        UniqueConstraint("user_id", "video_id", name="uq_user_video_watch"),
+        Index("ix_video_watch_history_user_last", "user_id", "last_watched_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    video_id: Mapped[str] = mapped_column(
+        ForeignKey("educational_videos.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    watch_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    last_watched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# 27. user_video_completions (Completed status — private per user)
+class UserVideoCompletion(Base):
+    __tablename__ = "user_video_completions"
+    __table_args__ = (
+        UniqueConstraint("user_id", "video_id", name="uq_user_video_completion"),
+        Index("ix_user_video_completions_user_done", "user_id", "completed_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    video_id: Mapped[str] = mapped_column(
+        ForeignKey("educational_videos.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+# 28. youtube_search_cache (quota protection & search caching)
+class YouTubeSearchCache(Base):
+    __tablename__ = "youtube_search_cache"
+    __table_args__ = (
+        Index("ix_yt_cache_created", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    query_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    query_text: Mapped[str] = mapped_column(String(240), nullable=False)
+    max_results: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
+    response_json: Mapped[str] = mapped_column(Text, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)

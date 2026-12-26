@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     RFID_ADAPTER_MODE: str = "simulated"
     RFID_GATEWAY_SHARED_SECRET: str = ""
 
+    # YouTube Data API v3 (backend only — never expose to frontend)
+    YOUTUBE_API_KEY: str = ""
+    YOUTUBE_CACHE_TTL_SECONDS: int = 3600
+    YOUTUBE_SEARCH_DAILY_LIMIT: int = 60
+
     UPLOAD_DIR: str = str(Path(__file__).resolve().parent.parent / "uploads")
 
     def resolved_jwt_secret(self) -> str:
