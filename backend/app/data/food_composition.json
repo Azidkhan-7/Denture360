@@ -1,0 +1,2360 @@
+[
+  {
+    "food_key": "rolled_oats",
+    "name": "Rolled Oats",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "intolerances": [
+      "gluten"
+    ],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 45,
+    "household_unit": "1/2 cup dry (45g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC / IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 389,
+      "protein_g": 16.9,
+      "carbs_g": 66.3,
+      "fat_g": 6.9,
+      "fiber_g": 10.6,
+      "calcium_mg": 54,
+      "iron_mg": 4.7,
+      "sodium_mg": 2,
+      "potassium_mg": 429,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ragi_flour",
+    "name": "Ragi (Finger Millet) Flour",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 45,
+    "household_unit": "3 tbsp (45g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 328,
+      "protein_g": 7.3,
+      "carbs_g": 72.0,
+      "fat_g": 1.3,
+      "fiber_g": 11.2,
+      "calcium_mg": 364,
+      "iron_mg": 4.6,
+      "sodium_mg": 5,
+      "potassium_mg": 443,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "semolina_suji",
+    "name": "Semolina (Suji / Rava)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "intolerances": [
+      "gluten"
+    ],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 50,
+    "household_unit": "1/3 cup dry (50g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 360,
+      "protein_g": 12.7,
+      "carbs_g": 72.8,
+      "fat_g": 1.1,
+      "fiber_g": 3.9,
+      "calcium_mg": 17,
+      "iron_mg": 1.2,
+      "sodium_mg": 1,
+      "potassium_mg": 186,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "white_rice_raw",
+    "name": "White Rice (Raw)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 60,
+    "household_unit": "1/3 cup dry (60g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 356,
+      "protein_g": 7.9,
+      "carbs_g": 78.2,
+      "fat_g": 0.5,
+      "fiber_g": 2.8,
+      "calcium_mg": 10,
+      "iron_mg": 0.8,
+      "sodium_mg": 1,
+      "potassium_mg": 115,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "brown_rice_raw",
+    "name": "Brown Rice (Raw)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 60,
+    "household_unit": "1/3 cup dry (60g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 362,
+      "protein_g": 7.5,
+      "carbs_g": 76.2,
+      "fat_g": 2.7,
+      "fiber_g": 3.4,
+      "calcium_mg": 33,
+      "iron_mg": 1.8,
+      "sodium_mg": 4,
+      "potassium_mg": 268,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "flattened_rice_poha",
+    "name": "Flattened Rice (Poha)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 50,
+    "household_unit": "1/2 cup dry (50g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 346,
+      "protein_g": 6.6,
+      "carbs_g": 77.3,
+      "fat_g": 1.2,
+      "fiber_g": 2.1,
+      "calcium_mg": 20,
+      "iron_mg": 5.0,
+      "sodium_mg": 6,
+      "potassium_mg": 145,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "broken_wheat_dalia",
+    "name": "Broken Wheat (Dalia)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "intolerances": [
+      "gluten"
+    ],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 50,
+    "household_unit": "1/3 cup dry (50g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 342,
+      "protein_g": 11.8,
+      "carbs_g": 75.0,
+      "fat_g": 1.5,
+      "fiber_g": 10.7,
+      "calcium_mg": 32,
+      "iron_mg": 3.5,
+      "sodium_mg": 3,
+      "potassium_mg": 363,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "whole_wheat_atta",
+    "name": "Whole Wheat Flour (Atta)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "intolerances": [
+      "gluten"
+    ],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 50,
+    "household_unit": "2 soft phulkas (50g flour)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 341,
+      "protein_g": 12.1,
+      "carbs_g": 69.4,
+      "fat_g": 1.7,
+      "fiber_g": 11.4,
+      "calcium_mg": 31,
+      "iron_mg": 4.1,
+      "sodium_mg": 2,
+      "potassium_mg": 311,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "jowar_flour",
+    "name": "Jowar (Sorghum) Flour",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 45,
+    "household_unit": "1 soft bhakri (45g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 334,
+      "protein_g": 9.9,
+      "carbs_g": 67.7,
+      "fat_g": 1.7,
+      "fiber_g": 10.2,
+      "calcium_mg": 28,
+      "iron_mg": 3.9,
+      "sodium_mg": 3,
+      "potassium_mg": 328,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "bajra_flour",
+    "name": "Bajra (Pearl Millet) Flour",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 45,
+    "household_unit": "1 soft bhakri (45g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 348,
+      "protein_g": 11.0,
+      "carbs_g": 61.8,
+      "fat_g": 5.4,
+      "fiber_g": 11.5,
+      "calcium_mg": 27,
+      "iron_mg": 6.4,
+      "sodium_mg": 4,
+      "potassium_mg": 365,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "rice_idli",
+    "name": "Steamed Idli (Rice & Urad)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 120,
+    "household_unit": "2 soft idlis (120g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017 (cooked est.)",
+    "nutrition": {
+      "calories_kcal": 148,
+      "protein_g": 4.6,
+      "carbs_g": 30.2,
+      "fat_g": 0.8,
+      "fiber_g": 1.6,
+      "calcium_mg": 18,
+      "iron_mg": 0.9,
+      "sodium_mg": 190,
+      "potassium_mg": 96,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "quinoa_raw",
+    "name": "Quinoa (Raw)",
+    "category": "grain",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 50,
+    "household_unit": "1/3 cup dry (50g)",
+    "cost_tier": "high",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 368,
+      "protein_g": 14.1,
+      "carbs_g": 64.2,
+      "fat_g": 6.1,
+      "fiber_g": 7.0,
+      "calcium_mg": 47,
+      "iron_mg": 4.6,
+      "sodium_mg": 5,
+      "potassium_mg": 563,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "besan_chickpea_flour",
+    "name": "Besan (Chickpea Flour)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 45,
+    "household_unit": "1 soft chilla (45g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 387,
+      "protein_g": 22.4,
+      "carbs_g": 57.8,
+      "fat_g": 6.7,
+      "fiber_g": 10.8,
+      "calcium_mg": 45,
+      "iron_mg": 4.9,
+      "sodium_mg": 64,
+      "potassium_mg": 846,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "yellow_moong_dal",
+    "name": "Yellow Moong Dal (Dry)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 40,
+    "household_unit": "3 tbsp dry (1 bowl cooked)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 348,
+      "protein_g": 24.5,
+      "carbs_g": 59.9,
+      "fat_g": 1.2,
+      "fiber_g": 8.2,
+      "calcium_mg": 75,
+      "iron_mg": 3.9,
+      "sodium_mg": 28,
+      "potassium_mg": 1150,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "red_masoor_dal",
+    "name": "Red Masoor Dal (Dry)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 40,
+    "household_unit": "3 tbsp dry (1 bowl cooked)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 343,
+      "protein_g": 25.1,
+      "carbs_g": 59.0,
+      "fat_g": 0.7,
+      "fiber_g": 10.4,
+      "calcium_mg": 69,
+      "iron_mg": 7.6,
+      "sodium_mg": 6,
+      "potassium_mg": 677,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "toor_dal",
+    "name": "Toor / Arhar Dal (Dry)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 40,
+    "household_unit": "3 tbsp dry (1 bowl cooked)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 335,
+      "protein_g": 22.3,
+      "carbs_g": 57.6,
+      "fat_g": 1.7,
+      "fiber_g": 9.1,
+      "calcium_mg": 73,
+      "iron_mg": 5.4,
+      "sodium_mg": 17,
+      "potassium_mg": 1209,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "chana_dal",
+    "name": "Chana Dal (Dry)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 40,
+    "household_unit": "3 tbsp dry (1 bowl cooked)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 372,
+      "protein_g": 20.8,
+      "carbs_g": 59.8,
+      "fat_g": 5.6,
+      "fiber_g": 15.3,
+      "calcium_mg": 56,
+      "iron_mg": 5.3,
+      "sodium_mg": 37,
+      "potassium_mg": 870,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "cooked_chickpeas",
+    "name": "Boiled Chickpeas (Kabuli Chana)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 90,
+    "household_unit": "1/2 cup cooked (90g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 164,
+      "protein_g": 8.9,
+      "carbs_g": 27.4,
+      "fat_g": 2.6,
+      "fiber_g": 7.6,
+      "calcium_mg": 49,
+      "iron_mg": 2.9,
+      "sodium_mg": 7,
+      "potassium_mg": 291,
+      "vitamin_c_mg": 1.3,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "cooked_rajma",
+    "name": "Boiled Kidney Beans (Rajma)",
+    "category": "legume",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 100,
+    "household_unit": "1/2 cup cooked (100g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 127,
+      "protein_g": 8.7,
+      "carbs_g": 22.8,
+      "fat_g": 0.5,
+      "fiber_g": 6.4,
+      "calcium_mg": 28,
+      "iron_mg": 2.9,
+      "sodium_mg": 2,
+      "potassium_mg": 403,
+      "vitamin_c_mg": 1.2,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "soft_tofu",
+    "name": "Silken / Soft Tofu",
+    "category": "plant_protein",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "100g cubes",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 76,
+      "protein_g": 8.1,
+      "carbs_g": 1.9,
+      "fat_g": 4.8,
+      "fiber_g": 0.3,
+      "calcium_mg": 350,
+      "iron_mg": 5.4,
+      "sodium_mg": 7,
+      "potassium_mg": 121,
+      "vitamin_c_mg": 0.1,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "soya_granules_dry",
+    "name": "Soya Granules (Dry)",
+    "category": "plant_protein",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 30,
+    "household_unit": "1/3 cup dry (rehydrated)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 345,
+      "protein_g": 52.0,
+      "carbs_g": 33.0,
+      "fat_g": 0.5,
+      "fiber_g": 13.0,
+      "calcium_mg": 240,
+      "iron_mg": 10.4,
+      "sodium_mg": 15,
+      "potassium_mg": 1800,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "toned_milk",
+    "name": "Toned Cow Milk",
+    "category": "dairy",
+    "dietary_tags": [
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "intolerances": [
+      "lactose"
+    ],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 200,
+    "household_unit": "1 glass (200ml)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 58,
+      "protein_g": 3.0,
+      "carbs_g": 4.8,
+      "fat_g": 3.0,
+      "fiber_g": 0,
+      "calcium_mg": 118,
+      "iron_mg": 0.1,
+      "sodium_mg": 44,
+      "potassium_mg": 140,
+      "vitamin_c_mg": 0.5,
+      "vitamin_d_mcg": 0.9
+    }
+  },
+  {
+    "food_key": "plain_curd",
+    "name": "Plain Curd / Yogurt (Dahi)",
+    "category": "dairy",
+    "dietary_tags": [
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "intolerances": [
+      "lactose"
+    ],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 150,
+    "household_unit": "1 katori (150g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 61,
+      "protein_g": 3.5,
+      "carbs_g": 4.7,
+      "fat_g": 3.3,
+      "fiber_g": 0,
+      "calcium_mg": 121,
+      "iron_mg": 0.1,
+      "sodium_mg": 46,
+      "potassium_mg": 155,
+      "vitamin_c_mg": 0.5,
+      "vitamin_d_mcg": 0.1
+    }
+  },
+  {
+    "food_key": "greek_yogurt",
+    "name": "Thick Hung Curd / Greek Yogurt",
+    "category": "dairy",
+    "dietary_tags": [
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "intolerances": [
+      "lactose"
+    ],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 120,
+    "household_unit": "3/4 katori (120g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 73,
+      "protein_g": 9.9,
+      "carbs_g": 3.9,
+      "fat_g": 1.9,
+      "fiber_g": 0,
+      "calcium_mg": 115,
+      "iron_mg": 0.1,
+      "sodium_mg": 34,
+      "potassium_mg": 141,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0.1
+    }
+  },
+  {
+    "food_key": "soft_paneer",
+    "name": "Fresh Soft Paneer (Cottage Cheese)",
+    "category": "dairy",
+    "dietary_tags": [
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "intolerances": [
+      "lactose"
+    ],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 60,
+    "household_unit": "60g crumbled",
+    "cost_tier": "medium",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 265,
+      "protein_g": 18.3,
+      "carbs_g": 1.2,
+      "fat_g": 20.8,
+      "fiber_g": 0,
+      "calcium_mg": 480,
+      "iron_mg": 0.3,
+      "sodium_mg": 18,
+      "potassium_mg": 104,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0.2
+    }
+  },
+  {
+    "food_key": "buttermilk_chaas",
+    "name": "Plain Buttermilk (Chaas)",
+    "category": "dairy",
+    "dietary_tags": [
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "intolerances": [
+      "lactose"
+    ],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 200,
+    "household_unit": "1 glass (200ml)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 30,
+      "protein_g": 2.1,
+      "carbs_g": 3.0,
+      "fat_g": 1.0,
+      "fiber_g": 0,
+      "calcium_mg": 76,
+      "iron_mg": 0.1,
+      "sodium_mg": 85,
+      "potassium_mg": 95,
+      "vitamin_c_mg": 0.3,
+      "vitamin_d_mcg": 0.1
+    }
+  },
+  {
+    "food_key": "soy_milk_fortified",
+    "name": "Fortified Unsweetened Soy Milk",
+    "category": "plant_protein",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 200,
+    "household_unit": "1 glass (200ml)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 33,
+      "protein_g": 3.3,
+      "carbs_g": 1.7,
+      "fat_g": 1.6,
+      "fiber_g": 0.2,
+      "calcium_mg": 120,
+      "iron_mg": 0.4,
+      "sodium_mg": 35,
+      "potassium_mg": 118,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 1.1
+    }
+  },
+  {
+    "food_key": "whole_egg",
+    "name": "Whole Boiled / Scrambled Egg",
+    "category": "egg",
+    "dietary_tags": [
+      "eggetarian"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "2 medium eggs (100g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017 / USDA FDC",
+    "nutrition": {
+      "calories_kcal": 155,
+      "protein_g": 12.6,
+      "carbs_g": 1.1,
+      "fat_g": 10.6,
+      "fiber_g": 0,
+      "calcium_mg": 50,
+      "iron_mg": 1.2,
+      "sodium_mg": 124,
+      "potassium_mg": 126,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 2.2
+    }
+  },
+  {
+    "food_key": "egg_white",
+    "name": "Cooked Egg White",
+    "category": "egg",
+    "dietary_tags": [
+      "eggetarian"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 90,
+    "household_unit": "3 egg whites (90g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 52,
+      "protein_g": 10.9,
+      "carbs_g": 0.7,
+      "fat_g": 0.2,
+      "fiber_g": 0,
+      "calcium_mg": 7,
+      "iron_mg": 0.1,
+      "sodium_mg": 166,
+      "potassium_mg": 163,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "chicken_breast_cooked",
+    "name": "Steamed / Shredded Chicken Breast",
+    "category": "meat",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 90,
+    "household_unit": "90g shredded",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 165,
+      "protein_g": 31.0,
+      "carbs_g": 0,
+      "fat_g": 3.6,
+      "fiber_g": 0,
+      "calcium_mg": 15,
+      "iron_mg": 1.0,
+      "sodium_mg": 74,
+      "potassium_mg": 256,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0.1
+    }
+  },
+  {
+    "food_key": "soft_white_fish",
+    "name": "Steamed Boneless White Fish (Tilapia / Rohu)",
+    "category": "fish",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 soft fillet (100g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 128,
+      "protein_g": 26.2,
+      "carbs_g": 0,
+      "fat_g": 2.7,
+      "fiber_g": 0,
+      "calcium_mg": 14,
+      "iron_mg": 0.7,
+      "sodium_mg": 56,
+      "potassium_mg": 380,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 3.7
+    }
+  },
+  {
+    "food_key": "salmon_cooked",
+    "name": "Baked Salmon (Boneless Flaked)",
+    "category": "fish",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 90,
+    "household_unit": "1 flaked fillet (90g)",
+    "cost_tier": "high",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 206,
+      "protein_g": 22.1,
+      "carbs_g": 0,
+      "fat_g": 12.3,
+      "fiber_g": 0,
+      "calcium_mg": 15,
+      "iron_mg": 0.3,
+      "sodium_mg": 61,
+      "potassium_mg": 384,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 11.1
+    }
+  },
+  {
+    "food_key": "spinach_palak",
+    "name": "Fresh Spinach (Palak)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 80,
+    "household_unit": "1 cup cooked (80g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 23,
+      "protein_g": 2.9,
+      "carbs_g": 3.6,
+      "fat_g": 0.4,
+      "fiber_g": 2.2,
+      "calcium_mg": 99,
+      "iron_mg": 2.7,
+      "sodium_mg": 79,
+      "potassium_mg": 558,
+      "vitamin_c_mg": 28.1,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "bottle_gourd_lauki",
+    "name": "Bottle Gourd (Lauki / Dudhi)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 120,
+    "household_unit": "1 katori diced (120g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 14,
+      "protein_g": 0.6,
+      "carbs_g": 3.4,
+      "fat_g": 0.1,
+      "fiber_g": 0.6,
+      "calcium_mg": 26,
+      "iron_mg": 0.2,
+      "sodium_mg": 2,
+      "potassium_mg": 150,
+      "vitamin_c_mg": 10.1,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ridge_gourd_turai",
+    "name": "Ridge Gourd (Turai)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 120,
+    "household_unit": "1 katori diced (120g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 20,
+      "protein_g": 1.2,
+      "carbs_g": 4.4,
+      "fat_g": 0.2,
+      "fiber_g": 1.8,
+      "calcium_mg": 18,
+      "iron_mg": 0.4,
+      "sodium_mg": 3,
+      "potassium_mg": 139,
+      "vitamin_c_mg": 12.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "pumpkin_kaddu",
+    "name": "Yellow Pumpkin (Kaddu)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 120,
+    "household_unit": "1 katori diced (120g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 26,
+      "protein_g": 1.0,
+      "carbs_g": 6.5,
+      "fat_g": 0.1,
+      "fiber_g": 1.1,
+      "calcium_mg": 21,
+      "iron_mg": 0.8,
+      "sodium_mg": 1,
+      "potassium_mg": 340,
+      "vitamin_c_mg": 9.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "zucchini",
+    "name": "Zucchini (Courgette)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "3/4 cup sliced (100g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 17,
+      "protein_g": 1.2,
+      "carbs_g": 3.1,
+      "fat_g": 0.3,
+      "fiber_g": 1.0,
+      "calcium_mg": 16,
+      "iron_mg": 0.4,
+      "sodium_mg": 8,
+      "potassium_mg": 261,
+      "vitamin_c_mg": 17.9,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "tomato",
+    "name": "Ripe Tomato",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 80,
+    "household_unit": "1 medium tomato (80g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 18,
+      "protein_g": 0.9,
+      "carbs_g": 3.9,
+      "fat_g": 0.2,
+      "fiber_g": 1.2,
+      "calcium_mg": 10,
+      "iron_mg": 0.3,
+      "sodium_mg": 5,
+      "potassium_mg": 237,
+      "vitamin_c_mg": 13.7,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "carrot",
+    "name": "Carrot (Steamed / Mashed when soft)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "regular",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 75,
+    "household_unit": "1 medium carrot (75g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 41,
+      "protein_g": 0.9,
+      "carbs_g": 9.6,
+      "fat_g": 0.2,
+      "fiber_g": 2.8,
+      "calcium_mg": 33,
+      "iron_mg": 0.3,
+      "sodium_mg": 69,
+      "potassium_mg": 320,
+      "vitamin_c_mg": 5.9,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "potato",
+    "name": "Potato (Boiled / Mashed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 medium potato (100g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 77,
+      "protein_g": 2.0,
+      "carbs_g": 17.5,
+      "fat_g": 0.1,
+      "fiber_g": 2.2,
+      "calcium_mg": 12,
+      "iron_mg": 0.8,
+      "sodium_mg": 6,
+      "potassium_mg": 421,
+      "vitamin_c_mg": 19.7,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "sweet_potato",
+    "name": "Sweet Potato (Boiled / Mashed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 small sweet potato (100g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 86,
+      "protein_g": 1.6,
+      "carbs_g": 20.1,
+      "fat_g": 0.1,
+      "fiber_g": 3.0,
+      "calcium_mg": 30,
+      "iron_mg": 0.6,
+      "sodium_mg": 55,
+      "potassium_mg": 337,
+      "vitamin_c_mg": 2.4,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "onion",
+    "name": "Onion",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 50,
+    "household_unit": "1/2 small onion (50g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 40,
+      "protein_g": 1.1,
+      "carbs_g": 9.3,
+      "fat_g": 0.1,
+      "fiber_g": 1.7,
+      "calcium_mg": 23,
+      "iron_mg": 0.2,
+      "sodium_mg": 4,
+      "potassium_mg": 146,
+      "vitamin_c_mg": 7.4,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "garlic",
+    "name": "Garlic",
+    "category": "condiment",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 5,
+    "household_unit": "2 small cloves (5g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 149,
+      "protein_g": 6.4,
+      "carbs_g": 33.1,
+      "fat_g": 0.5,
+      "fiber_g": 2.1,
+      "calcium_mg": 181,
+      "iron_mg": 1.7,
+      "sodium_mg": 17,
+      "potassium_mg": 401,
+      "vitamin_c_mg": 31.2,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "green_peas",
+    "name": "Green Peas (Cooked / Mashed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 60,
+    "household_unit": "1/3 cup peas (60g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 81,
+      "protein_g": 5.4,
+      "carbs_g": 14.5,
+      "fat_g": 0.4,
+      "fiber_g": 5.1,
+      "calcium_mg": 25,
+      "iron_mg": 1.5,
+      "sodium_mg": 5,
+      "potassium_mg": 244,
+      "vitamin_c_mg": 40.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "cauliflower",
+    "name": "Cauliflower (Soft Steamed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 cup florets (100g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 25,
+      "protein_g": 1.9,
+      "carbs_g": 5.0,
+      "fat_g": 0.3,
+      "fiber_g": 2.0,
+      "calcium_mg": 22,
+      "iron_mg": 0.4,
+      "sodium_mg": 30,
+      "potassium_mg": 299,
+      "vitamin_c_mg": 48.2,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "broccoli",
+    "name": "Broccoli (Tender Steamed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 80,
+    "household_unit": "3/4 cup florets (80g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 34,
+      "protein_g": 2.8,
+      "carbs_g": 6.6,
+      "fat_g": 0.4,
+      "fiber_g": 2.6,
+      "calcium_mg": 47,
+      "iron_mg": 0.7,
+      "sodium_mg": 33,
+      "potassium_mg": 316,
+      "vitamin_c_mg": 89.2,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "raw_banana_plantain",
+    "name": "Green Plantain (Boiled / Mashed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 90,
+    "household_unit": "1/2 cup cooked (90g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 116,
+      "protein_g": 1.3,
+      "carbs_g": 31.1,
+      "fat_g": 0.2,
+      "fiber_g": 2.3,
+      "calcium_mg": 10,
+      "iron_mg": 0.6,
+      "sodium_mg": 4,
+      "potassium_mg": 465,
+      "vitamin_c_mg": 10.9,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "beetroot",
+    "name": "Beetroot (Boiled / Pureed)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "regular",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 75,
+    "household_unit": "1 small beet (75g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 43,
+      "protein_g": 1.6,
+      "carbs_g": 9.6,
+      "fat_g": 0.2,
+      "fiber_g": 2.8,
+      "calcium_mg": 16,
+      "iron_mg": 0.8,
+      "sodium_mg": 78,
+      "potassium_mg": 325,
+      "vitamin_c_mg": 4.9,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "cucumber",
+    "name": "Peeled Cucumber",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "regular",
+    "cookable_min_texture": "easy_to_chew",
+    "typical_serving_g": 80,
+    "household_unit": "1/2 cup sliced (80g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 15,
+      "protein_g": 0.7,
+      "carbs_g": 3.6,
+      "fat_g": 0.1,
+      "fiber_g": 0.5,
+      "calcium_mg": 16,
+      "iron_mg": 0.3,
+      "sodium_mg": 2,
+      "potassium_mg": 147,
+      "vitamin_c_mg": 2.8,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "okra_bhindi",
+    "name": "Tender Okra (Bhindi)",
+    "category": "vegetable",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 90,
+    "household_unit": "3/4 cup cooked (90g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 33,
+      "protein_g": 1.9,
+      "carbs_g": 7.5,
+      "fat_g": 0.2,
+      "fiber_g": 3.2,
+      "calcium_mg": 82,
+      "iron_mg": 0.6,
+      "sodium_mg": 7,
+      "potassium_mg": 299,
+      "vitamin_c_mg": 23.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ripe_banana",
+    "name": "Ripe Banana",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 medium banana (100g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 89,
+      "protein_g": 1.1,
+      "carbs_g": 22.8,
+      "fat_g": 0.3,
+      "fiber_g": 2.6,
+      "calcium_mg": 5,
+      "iron_mg": 0.3,
+      "sodium_mg": 1,
+      "potassium_mg": 358,
+      "vitamin_c_mg": 8.7,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ripe_papaya",
+    "name": "Ripe Papaya",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 130,
+    "household_unit": "1 cup soft cubes (130g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 43,
+      "protein_g": 0.5,
+      "carbs_g": 10.8,
+      "fat_g": 0.3,
+      "fiber_g": 1.7,
+      "calcium_mg": 20,
+      "iron_mg": 0.3,
+      "sodium_mg": 8,
+      "potassium_mg": 182,
+      "vitamin_c_mg": 60.9,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "avocado",
+    "name": "Ripe Avocado",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 60,
+    "household_unit": "1/2 small avocado (60g)",
+    "cost_tier": "high",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 160,
+      "protein_g": 2.0,
+      "carbs_g": 8.5,
+      "fat_g": 14.7,
+      "fiber_g": 6.7,
+      "calcium_mg": 12,
+      "iron_mg": 0.6,
+      "sodium_mg": 7,
+      "potassium_mg": 485,
+      "vitamin_c_mg": 10.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ripe_mango",
+    "name": "Ripe Mango",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "3/4 cup cubes (100g)",
+    "cost_tier": "medium",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 60,
+      "protein_g": 0.8,
+      "carbs_g": 15.0,
+      "fat_g": 0.4,
+      "fiber_g": 1.6,
+      "calcium_mg": 11,
+      "iron_mg": 0.2,
+      "sodium_mg": 1,
+      "potassium_mg": 168,
+      "vitamin_c_mg": 36.4,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "apple_peeled",
+    "name": "Apple (Peeled / Stewed when soft)",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "regular",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 120,
+    "household_unit": "1 small apple (120g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 52,
+      "protein_g": 0.3,
+      "carbs_g": 13.8,
+      "fat_g": 0.2,
+      "fiber_g": 2.4,
+      "calcium_mg": 6,
+      "iron_mg": 0.1,
+      "sodium_mg": 1,
+      "potassium_mg": 107,
+      "vitamin_c_mg": 4.6,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ripe_pear",
+    "name": "Ripe Pear (Peeled)",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 120,
+    "household_unit": "1 small ripe pear (120g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 57,
+      "protein_g": 0.4,
+      "carbs_g": 15.2,
+      "fat_g": 0.1,
+      "fiber_g": 3.1,
+      "calcium_mg": 9,
+      "iron_mg": 0.2,
+      "sodium_mg": 1,
+      "potassium_mg": 116,
+      "vitamin_c_mg": 4.3,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "chikoo_sapota",
+    "name": "Ripe Chikoo (Sapota)",
+    "category": "fruit",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 90,
+    "household_unit": "1 medium fruit (90g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 83,
+      "protein_g": 0.4,
+      "carbs_g": 20.0,
+      "fat_g": 1.1,
+      "fiber_g": 5.3,
+      "calcium_mg": 21,
+      "iron_mg": 0.8,
+      "sodium_mg": 12,
+      "potassium_mg": 193,
+      "vitamin_c_mg": 14.7,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "smooth_peanut_butter",
+    "name": "Smooth Peanut Butter (Unsweetened)",
+    "category": "nut_seed",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "peanut"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 15,
+    "household_unit": "1 tbsp (15g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 588,
+      "protein_g": 25.1,
+      "carbs_g": 20.0,
+      "fat_g": 50.4,
+      "fiber_g": 6.0,
+      "calcium_mg": 49,
+      "iron_mg": 1.9,
+      "sodium_mg": 17,
+      "potassium_mg": 558,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "smooth_almond_butter",
+    "name": "Smooth Almond Butter",
+    "category": "nut_seed",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "tree_nut"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 15,
+    "household_unit": "1 tbsp (15g)",
+    "cost_tier": "high",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 614,
+      "protein_g": 21.0,
+      "carbs_g": 18.8,
+      "fat_g": 55.5,
+      "fiber_g": 10.3,
+      "calcium_mg": 347,
+      "iron_mg": 3.5,
+      "sodium_mg": 7,
+      "potassium_mg": 748,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "whole_almonds",
+    "name": "Whole Almonds (Crunchy)",
+    "category": "nut_seed",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "tree_nut"
+    ],
+    "intolerances": [],
+    "default_texture": "regular",
+    "cookable_min_texture": "easy_to_chew",
+    "typical_serving_g": 15,
+    "household_unit": "12 almonds (15g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 579,
+      "protein_g": 21.2,
+      "carbs_g": 21.6,
+      "fat_g": 49.9,
+      "fiber_g": 12.5,
+      "calcium_mg": 269,
+      "iron_mg": 3.7,
+      "sodium_mg": 1,
+      "potassium_mg": 733,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "ground_flaxseed",
+    "name": "Ground Flaxseed (Alsi Powder)",
+    "category": "nut_seed",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 10,
+    "household_unit": "1 tbsp ground (10g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 534,
+      "protein_g": 18.3,
+      "carbs_g": 28.9,
+      "fat_g": 42.2,
+      "fiber_g": 27.3,
+      "calcium_mg": 255,
+      "iron_mg": 5.7,
+      "sodium_mg": 30,
+      "potassium_mg": 813,
+      "vitamin_c_mg": 0.6,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "soaked_chia_seeds",
+    "name": "Chia Seeds (Soaked Gel)",
+    "category": "nut_seed",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 12,
+    "household_unit": "1 tbsp soaked (12g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 486,
+      "protein_g": 16.5,
+      "carbs_g": 42.1,
+      "fat_g": 30.7,
+      "fiber_g": 34.4,
+      "calcium_mg": 631,
+      "iron_mg": 7.7,
+      "sodium_mg": 16,
+      "potassium_mg": 407,
+      "vitamin_c_mg": 1.6,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "sesame_tahini",
+    "name": "Smooth Sesame Paste (Tahini)",
+    "category": "nut_seed",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "sesame"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 15,
+    "household_unit": "1 tbsp (15g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 595,
+      "protein_g": 17.0,
+      "carbs_g": 21.2,
+      "fat_g": 53.8,
+      "fiber_g": 9.3,
+      "calcium_mg": 426,
+      "iron_mg": 9.0,
+      "sodium_mg": 115,
+      "potassium_mg": 414,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "olive_oil",
+    "name": "Extra Virgin Olive Oil",
+    "category": "oil_fat",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 5,
+    "household_unit": "1 tsp (5g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC",
+    "nutrition": {
+      "calories_kcal": 884,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 100.0,
+      "fiber_g": 0,
+      "calcium_mg": 1,
+      "iron_mg": 0.6,
+      "sodium_mg": 2,
+      "potassium_mg": 1,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "mustard_oil",
+    "name": "Mustard / Cooking Oil",
+    "category": "oil_fat",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 5,
+    "household_unit": "1 tsp (5g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 884,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 100.0,
+      "fiber_g": 0,
+      "calcium_mg": 0,
+      "iron_mg": 0,
+      "sodium_mg": 0,
+      "potassium_mg": 0,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "cow_ghee",
+    "name": "Cow Ghee",
+    "category": "oil_fat",
+    "dietary_tags": [
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 5,
+    "household_unit": "1 tsp (5g)",
+    "cost_tier": "medium",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 900,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 99.5,
+      "fiber_g": 0,
+      "calcium_mg": 4,
+      "iron_mg": 0,
+      "sodium_mg": 2,
+      "potassium_mg": 5,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 1.0
+    }
+  },
+  {
+    "food_key": "jaggery_gur",
+    "name": "Jaggery (Gur)",
+    "category": "condiment",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 10,
+    "household_unit": "2 tsp grated (10g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 383,
+      "protein_g": 0.4,
+      "carbs_g": 98.0,
+      "fat_g": 0.1,
+      "fiber_g": 0,
+      "calcium_mg": 80,
+      "iron_mg": 11.0,
+      "sodium_mg": 25,
+      "potassium_mg": 1056,
+      "vitamin_c_mg": 0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "lemon_juice",
+    "name": "Fresh Lemon Juice",
+    "category": "condiment",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 10,
+    "household_unit": "2 tsp (10ml)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 22,
+      "protein_g": 0.4,
+      "carbs_g": 6.9,
+      "fat_g": 0.2,
+      "fiber_g": 0.3,
+      "calcium_mg": 6,
+      "iron_mg": 0.1,
+      "sodium_mg": 1,
+      "potassium_mg": 103,
+      "vitamin_c_mg": 38.7,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "coriander_cumin_spices",
+    "name": "Mild Herbs & Spices (Cumin, Turmeric, Coriander)",
+    "category": "condiment",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "jain_safe"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 3,
+    "household_unit": "1/2 tsp mix (3g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 312,
+      "protein_g": 12.0,
+      "carbs_g": 52.0,
+      "fat_g": 7.0,
+      "fiber_g": 20.0,
+      "calcium_mg": 350,
+      "iron_mg": 18.0,
+      "sodium_mg": 55,
+      "potassium_mg": 1200,
+      "vitamin_c_mg": 10.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "fresh_ginger",
+    "name": "Fresh Grated Ginger",
+    "category": "condiment",
+    "dietary_tags": [
+      "vegan",
+      "vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 5,
+    "household_unit": "1 tsp grated (5g)",
+    "cost_tier": "low",
+    "source_reference": "IFCT 2017",
+    "nutrition": {
+      "calories_kcal": 80,
+      "protein_g": 1.8,
+      "carbs_g": 17.8,
+      "fat_g": 0.8,
+      "fiber_g": 2.0,
+      "calcium_mg": 16,
+      "iron_mg": 0.6,
+      "sodium_mg": 13,
+      "potassium_mg": 415,
+      "vitamin_c_mg": 5.0,
+      "vitamin_d_mcg": 0
+    }
+  },
+  {
+    "food_key": "turkey_breast_cooked",
+    "name": "Roasted Skinless Turkey Breast (Finely Shredded)",
+    "category": "meat",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "easy_to_chew",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 90,
+    "household_unit": "90g finely shredded",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC 171496 (SR Legacy)",
+    "nutrition": {
+      "calories_kcal": 147,
+      "protein_g": 30.1,
+      "carbs_g": 0.0,
+      "fat_g": 2.1,
+      "fiber_g": 0.0,
+      "calcium_mg": 8,
+      "iron_mg": 0.6,
+      "sodium_mg": 99,
+      "potassium_mg": 249,
+      "vitamin_c_mg": 0.0,
+      "vitamin_d_mcg": 0.0
+    }
+  },
+  {
+    "food_key": "chicken_thigh_cooked",
+    "name": "Poached / Roasted Skinless Chicken Thigh (Shredded)",
+    "category": "meat",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "soft_mashable",
+    "typical_serving_g": 90,
+    "household_unit": "90g tender shredded",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC 172388 (SR Legacy)",
+    "nutrition": {
+      "calories_kcal": 179,
+      "protein_g": 24.8,
+      "carbs_g": 0.0,
+      "fat_g": 8.2,
+      "fiber_g": 0.0,
+      "calcium_mg": 9,
+      "iron_mg": 1.1,
+      "sodium_mg": 106,
+      "potassium_mg": 240,
+      "vitamin_c_mg": 0.0,
+      "vitamin_d_mcg": 0.0
+    }
+  },
+  {
+    "food_key": "cod_fish_cooked",
+    "name": "Steamed Boneless Atlantic Cod (Flaked)",
+    "category": "fish",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 soft flaked fillet (100g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC 171956 (SR Legacy)",
+    "nutrition": {
+      "calories_kcal": 105,
+      "protein_g": 22.8,
+      "carbs_g": 0.0,
+      "fat_g": 0.9,
+      "fiber_g": 0.0,
+      "calcium_mg": 14,
+      "iron_mg": 0.5,
+      "sodium_mg": 78,
+      "potassium_mg": 244,
+      "vitamin_c_mg": 0.0,
+      "vitamin_d_mcg": 0.0
+    }
+  },
+  {
+    "food_key": "haddock_cooked",
+    "name": "Poached Boneless Haddock (Flaked)",
+    "category": "fish",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "intolerances": [],
+    "default_texture": "soft_mashable",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 100,
+    "household_unit": "1 soft flaked fillet (100g)",
+    "cost_tier": "medium",
+    "source_reference": "USDA FDC 174198 (NDB 15034)",
+    "nutrition": {
+      "calories_kcal": 90,
+      "protein_g": 20.0,
+      "carbs_g": 0.0,
+      "fat_g": 0.6,
+      "fiber_g": 0.0,
+      "calcium_mg": 14,
+      "iron_mg": 0.2,
+      "sodium_mg": 261,
+      "potassium_mg": 351,
+      "vitamin_c_mg": 0.0,
+      "vitamin_d_mcg": 0.6
+    }
+  },
+  {
+    "food_key": "tuna_in_water",
+    "name": "Light Tuna Canned in Water (Drained & Flaked)",
+    "category": "fish",
+    "dietary_tags": [
+      "non_vegetarian"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "intolerances": [],
+    "default_texture": "very_soft",
+    "cookable_min_texture": "very_soft",
+    "typical_serving_g": 85,
+    "household_unit": "1/2 cup drained flaked (85g)",
+    "cost_tier": "low",
+    "source_reference": "USDA FDC SR Legacy NDB 15121",
+    "nutrition": {
+      "calories_kcal": 86,
+      "protein_g": 19.4,
+      "carbs_g": 0.0,
+      "fat_g": 1.0,
+      "fiber_g": 0.0,
+      "calcium_mg": 11,
+      "iron_mg": 1.0,
+      "sodium_mg": 247,
+      "potassium_mg": 237,
+      "vitamin_c_mg": 0.0,
+      "vitamin_d_mcg": 1.2
+    }
+  }
+]

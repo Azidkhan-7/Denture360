@@ -271,3 +271,179 @@ export interface GratitudeSession {
   session_date: string;
   entries: GratitudeEntry[];
 }
+
+/* Nutrition & AI Meal Planner — Phase 1 */
+export type TextureCategory = 'very_soft' | 'soft_mashable' | 'easy_to_chew' | 'regular';
+export type DietaryPattern = 'vegetarian' | 'eggetarian' | 'non_vegetarian' | 'vegan';
+export type DentureStage = 'newly_fitted' | 'adjusting' | 'established';
+export type MealSlot = 'breakfast' | 'mid_morning' | 'lunch' | 'evening_snack' | 'dinner';
+
+export interface NutritionSafetyFlag {
+  code: string;
+  severity: 'high' | 'warning' | 'info' | string;
+  message: string;
+}
+
+export interface NutritionProfileData {
+  id: string;
+  patient_id: string;
+  onboarding_complete: boolean;
+  existing_patient: {
+    full_name: string;
+    age_years: number | null;
+    date_of_birth: string | null;
+    gender: string | null;
+    allergies_text: string | null;
+    has_assigned_doctor: boolean;
+    dentures: Array<{
+      id: string;
+      label: string;
+      denture_type: string;
+      arch: string;
+      fitting_date: string | null;
+      status: string;
+    }>;
+  };
+  has_implant_supported: boolean;
+  denture_stage: DentureStage;
+  chewing_comfort: number;
+  food_discomfort: boolean;
+  swallowing_difficulty: boolean;
+  food_tolerance_notes: string | null;
+  clinician_max_texture: TextureCategory | null;
+  dietary_pattern: DietaryPattern;
+  jain_preference: boolean;
+  preferred_cuisines: string[];
+  food_dislikes: string[];
+  available_ingredients: string[];
+  meal_prep_preference: string | null;
+  food_allergies: string[];
+  intolerances: string[];
+  medical_flags: string[];
+  clinician_restrictions: string | null;
+  nutrition_consent_given: boolean;
+  share_with_caregiver: boolean;
+  height_cm: number | null;
+  weight_kg: number | null;
+  activity_level: 'sedentary' | 'light' | 'moderate' | 'active';
+  nutritional_goal: 'maintain' | 'gentle_loss' | 'gentle_gain' | 'protein_support';
+  meals_per_day: number;
+  budget_tier: 'low' | 'medium' | 'high';
+  weekly_budget_amount: number | null;
+  cooking_ability: string;
+  cooking_equipment: string[];
+  preferred_prep_minutes: number;
+  meal_schedule: Record<string, string>;
+  local_food_notes: string | null;
+  safety_summary: {
+    max_texture: TextureCategory;
+    max_texture_label: string;
+    texture_rationale: string;
+    blocked_allergens: string[];
+    blocked_intolerances: string[];
+    recent_open_discomfort_count: number;
+    requires_clinical_review: boolean;
+    safety_flags: NutritionSafetyFlag[];
+    target_calories_kcal: number | null;
+    target_protein_g: number | null;
+    target_note: string | null;
+  };
+  updated_at: string | null;
+}
+
+export interface MealNutritionBreakdown {
+  calories_kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+  calcium_mg?: number;
+  iron_mg?: number;
+  sodium_mg?: number;
+  potassium_mg?: number;
+  vitamin_c_mg?: number;
+  vitamin_d_mcg?: number;
+}
+
+export interface MealPlanItemData {
+  id: string;
+  day_index: number;
+  meal_date: string;
+  meal_slot: MealSlot;
+  sort_order: number;
+  meal_name: string;
+  ingredients: Array<{
+    food_key: string;
+    name: string;
+    quantity_g: number;
+    household_unit: string;
+    prep_note: string;
+    source_reference: string;
+  }>;
+  instructions: string[];
+  prep_time_minutes: number;
+  serving_size: string;
+  texture_category: TextureCategory;
+  texture_label: string;
+  chewing_suitability_explanation: string;
+  nutrition: MealNutritionBreakdown;
+  allergen_warnings: string[];
+  suitable_alternatives: string[];
+  safety_status: string;
+  review_status: string;
+}
+
+export interface MealPlanDay {
+  day_index: number;
+  meal_date: string;
+  totals: MealNutritionBreakdown;
+  meals: MealPlanItemData[];
+}
+
+export interface MealPlanData {
+  id: string;
+  plan_scope: 'daily' | 'weekly';
+  plan_date: string;
+  version_number: number;
+  is_active: boolean;
+  parent_plan_id: string | null;
+  max_texture_applied: TextureCategory;
+  max_texture_label: string;
+  texture_rationale: string;
+  review_status: 'ai_draft' | 'needs_clinical_review' | 'clinician_modified' | 'reviewed_approved' | 'rejected';
+  generation_source: 'gemini' | 'validated_composer';
+  model_name: string | null;
+  safety_flags: NutritionSafetyFlag[];
+  target_calories_kcal: number | null;
+  target_protein_g: number | null;
+  avg_daily_nutrition: MealNutritionBreakdown;
+  disclaimer: string;
+  days: MealPlanDay[];
+  created_at: string;
+}
+
+export interface MealPlanVersionSummary {
+  id: string;
+  plan_scope: 'daily' | 'weekly';
+  plan_date: string;
+  version_number: number;
+  is_active: boolean;
+  review_status: string;
+  generation_source: 'gemini' | 'validated_composer';
+  max_texture_applied: TextureCategory;
+  avg_daily_calories_kcal: number;
+  avg_daily_protein_g: number;
+  created_at: string;
+}
+
+export interface NutritionDashboardData {
+  greeting_name: string;
+  gemini_configured: boolean;
+  food_catalog_count: number;
+  daily_ai_used: number;
+  daily_ai_limit: number;
+  total_plan_versions: number;
+  profile: NutritionProfileData;
+  active_daily_plan: MealPlanData | null;
+  active_weekly_plan: MealPlanData | null;
+}

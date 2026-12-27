@@ -31,6 +31,7 @@ import {
   FileCheck2,
   CheckCircle2,
   Droplets,
+  Utensils,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -49,6 +50,7 @@ import { DentureStudio } from './denture3d/DentureStudio';
 import { NavItem, PortalShell } from './PortalShell';
 import { RfidTrackingPanel } from './RfidTrackingPanel';
 import { DailyPositivityHub } from './positivity/DailyPositivityHub';
+import { NutritionHub } from './nutrition/NutritionHub';
 import { VideoLearningHub } from './video/VideoLearningHub';
 import {
   AlertBox,
@@ -72,6 +74,7 @@ type PatientSection =
   | 'qr'
   | 'rfid'
   | 'positivity'
+  | 'nutrition'
   | 'discomfort'
   | 'caregivers'
   | 'history'
@@ -493,6 +496,7 @@ export const PatientPortal: React.FC = () => {
     { id: 'qr', label: 'My QR Code', icon: <QrCode className="w-4 h-4" /> },
     { id: 'rfid', label: 'Find My Denture', icon: <Radio className="w-4 h-4" /> },
     { id: 'positivity', label: 'Daily Positivity', icon: <Sun className="w-4 h-4" /> },
+    { id: 'nutrition', label: 'Nutrition & Meal Planner', icon: <Utensils className="w-4 h-4" /> },
     { id: 'discomfort', label: 'Report Discomfort', icon: <MessageSquareWarning className="w-4 h-4" /> },
     { id: 'caregivers', label: 'Caregivers', icon: <Users className="w-4 h-4" /> },
     { id: 'history', label: 'Dental History', icon: <History className="w-4 h-4" /> },
@@ -1772,6 +1776,9 @@ export const PatientPortal: React.FC = () => {
               onThoughtUpdated={setDailyThoughtText}
             />
           )}
+
+          {/* 8B. NUTRITION & AI MEAL PLANNER (Phase 1) */}
+          {section === 'nutrition' && <NutritionHub />}
 
           {/* 9. REPORT DISCOMFORT */}
           {section === 'discomfort' && (

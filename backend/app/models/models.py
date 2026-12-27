@@ -855,3 +855,270 @@ class GratitudeJournalEntry(Base, TimestampMixin):
     slot_number: Mapped[int] = mapped_column(Integer, nullable=False)
     prompt_text: Mapped[Optional[str]] = mapped_column(String(280), nullable=True)
     entry_text: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+# ---------------------------------------------------------------------------
+# Nutrition & AI Meal Planner — Phase 1 (additive, reuses patients & dentures)
+# ---------------------------------------------------------------------------
+
+# 33. nutrition_profiles (1-to-1 extension of patients; zero identity duplication)
+class NutritionProfile(Base, TimestampMixin):
+    __tablename__ = "nutrition_profiles"
+    __table_args__ = (
+        CheckConstraint(
+            "denture_stage IN ('newly_fitted','adjusting','established')",
+            name="ck_nutr_prof_denture_stage",
+        ),
+        CheckConstraint(
+            "chewing_comfort >= 1 AND chewing_comfort <= 5",
+            name="ck_nutr_prof_chewing_comfort",
+        ),
+        CheckConstraint(
+            "dietary_pattern IN ('vegetarian','eggetarian','non_vegetarian','vegan')",
+            name="ck_nutr_prof_diet",
+        ),
+        CheckConstraint(
+            "activity_level IN ('sedentary','light','moderate','active')",
+            name="ck_nutr_prof_activity",
+        ),
+        CheckConstraint(
+            "budget_tier IN ('low','medium','high')",
+            name="ck_nutr_prof_budget",
+        ),
+        CheckConstraint(
+            "meals_per_day >= 3 AND meals_per_day <= 6",
+            name="ck_nutr_prof_meals_per_day",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    patient_id: Mapped[str] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), unique=True, index=True, nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True, nullable=False
+    )
+    # Denture comfort & chewing context (denture_type/arch/fitting_date read from dentures table)
+    has_implant_supported: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    denture_stage: Mapped[str] = mapped_column(String(24), default="adjusting", nullable=False)
+    chewing_comfort: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
+    food_discomfort: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    swallowing_difficulty: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    food_tolerance_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    clinician_max_texture: Mapped[Optional[str]] = mapped_column(String(24), nullable=True)
+
+    # Dietary preferences
+    dietary_pattern: Mapped[str] = mapped_column(String(24), default="vegetarian", nullable=False)
+    jain_preference: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    preferred_cuisines_json: Mapped[str] = mapped_column(Text, default='["Indian"]', nullable=False)
+    food_dislikes_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    available_ingredients_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    meal_prep_preference: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+
+    # Allergies & restrictions (merged with Patient.allergies by safety engine)
+    food_allergies_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    intolerances_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    medical_flags_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    clinician_restrictions: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    nutrition_consent_given: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    share_with_caregiver: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    # Anthropometrics & nutritional goals (DOB & gender read from patients table)
+    height_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    weight_kg: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    activity_level: Mapped[str] = mapped_column(String(24), default="light", nullable=False)
+    nutritional_goal: Mapped[str] = mapped_column(String(48), default="maintain", nullable=False)
+    meals_per_day: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
+
+    # Budget & lifestyle
+    budget_tier: Mapped[str] = mapped_column(String(16), default="low", nullable=False)
+    weekly_budget_amount: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    cooking_ability: Mapped[str] = mapped_column(String(40), default="simple_home_cooking", nullable=False)
+    cooking_equipment_json: Mapped[str] = mapped_column(
+        Text, default='["stove","pressure_cooker","blender"]', nullable=False
+    )
+    preferred_prep_minutes: Mapped[int] = mapped_column(Integer, default=30, nullable=False)
+    meal_schedule_json: Mapped[str] = mapped_column(
+        Text,
+        default='{"breakfast":"08:00","mid_morning":"11:00","lunch":"13:30","evening_snack":"16:30","dinner":"19:30"}',
+        nullable=False,
+    )
+    local_food_notes: Mapped[Optional[str]] = mapped_column(String(240), nullable=True)
+
+
+# 34. food_items (trusted reference food catalog; immutable food_key sent to Gemini)
+class FoodItem(Base, TimestampMixin):
+    __tablename__ = "food_items"
+    __table_args__ = (
+        CheckConstraint(
+            "default_texture IN ('very_soft','soft_mashable','easy_to_chew','regular')",
+            name="ck_food_default_texture",
+        ),
+        CheckConstraint(
+            "cookable_min_texture IN ('very_soft','soft_mashable','easy_to_chew','regular')",
+            name="ck_food_min_texture",
+        ),
+        CheckConstraint("cost_tier IN ('low','medium','high')", name="ck_food_cost_tier"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    food_key: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    category: Mapped[str] = mapped_column(String(40), index=True, nullable=False)
+    dietary_tags_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    allergens_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    intolerances_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    default_texture: Mapped[str] = mapped_column(String(24), nullable=False)
+    cookable_min_texture: Mapped[str] = mapped_column(String(24), nullable=False)
+    typical_serving_g: Mapped[float] = mapped_column(Float, default=100.0, nullable=False)
+    household_unit: Mapped[str] = mapped_column(String(80), default="100g", nullable=False)
+    cost_tier: Mapped[str] = mapped_column(String(16), default="low", nullable=False)
+    source_reference: Mapped[str] = mapped_column(String(120), nullable=False)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    nutrition: Mapped[Optional[FoodNutrition]] = relationship(
+        back_populates="food_item", uselist=False, cascade="all, delete-orphan"
+    )
+
+
+# 35. food_nutrition (verified per-100g composition values)
+class FoodNutrition(Base):
+    __tablename__ = "food_nutrition"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    food_item_id: Mapped[str] = mapped_column(
+        ForeignKey("food_items.id", ondelete="CASCADE"), unique=True, index=True, nullable=False
+    )
+    calories_kcal: Mapped[float] = mapped_column(Float, nullable=False)
+    protein_g: Mapped[float] = mapped_column(Float, nullable=False)
+    carbs_g: Mapped[float] = mapped_column(Float, nullable=False)
+    fat_g: Mapped[float] = mapped_column(Float, nullable=False)
+    fiber_g: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    calcium_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    iron_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    sodium_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    potassium_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    vitamin_c_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    vitamin_d_mcg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+
+    food_item: Mapped[FoodItem] = relationship(back_populates="nutrition")
+
+
+# 36. meal_plans (versioned daily & weekly plans per patient)
+class MealPlan(Base, TimestampMixin):
+    __tablename__ = "meal_plans"
+    __table_args__ = (
+        CheckConstraint("plan_scope IN ('daily','weekly')", name="ck_meal_plan_scope"),
+        CheckConstraint(
+            "review_status IN ('ai_draft','needs_clinical_review','clinician_modified','reviewed_approved','rejected')",
+            name="ck_meal_plan_review_status",
+        ),
+        CheckConstraint(
+            "generation_source IN ('gemini','validated_composer')",
+            name="ck_meal_plan_gen_source",
+        ),
+        Index("ix_meal_plans_patient_scope_active", "patient_id", "plan_scope", "is_active"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("patients.id", ondelete="CASCADE"), index=True, nullable=False)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    plan_scope: Mapped[str] = mapped_column(String(16), nullable=False)  # daily | weekly
+    plan_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    version_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True, nullable=False)
+    parent_plan_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("meal_plans.id", ondelete="SET NULL"), nullable=True
+    )
+    max_texture_applied: Mapped[str] = mapped_column(String(24), nullable=False)
+    texture_rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    review_status: Mapped[str] = mapped_column(String(32), default="ai_draft", index=True, nullable=False)
+    generation_source: Mapped[str] = mapped_column(String(28), nullable=False)
+    model_name: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    safety_flags_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    target_calories_kcal: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    target_protein_g: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    avg_daily_calories_kcal: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    avg_daily_protein_g: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    avg_daily_carbs_g: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    avg_daily_fat_g: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    avg_daily_fiber_g: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    disclaimer: Mapped[str] = mapped_column(
+        String(420),
+        default=(
+            "Estimated nutritional values calculated from IFCT 2017 / USDA FDC reference data per 100g. "
+            "AI-generated suggestions are NOT doctor-approved and do not replace professional medical or dietetic advice."
+        ),
+        nullable=False,
+    )
+
+    items: Mapped[list[MealPlanItem]] = relationship(
+        back_populates="meal_plan", cascade="all, delete-orphan", order_by="MealPlanItem.day_index, MealPlanItem.sort_order"
+    )
+
+
+# 37. meal_plan_items (validated meals with food-DB computed macros & micros)
+class MealPlanItem(Base, TimestampMixin):
+    __tablename__ = "meal_plan_items"
+    __table_args__ = (
+        CheckConstraint(
+            "meal_slot IN ('breakfast','mid_morning','lunch','evening_snack','dinner')",
+            name="ck_meal_item_slot",
+        ),
+        CheckConstraint(
+            "texture_category IN ('very_soft','soft_mashable','easy_to_chew','regular')",
+            name="ck_meal_item_texture",
+        ),
+        Index("ix_meal_items_plan_day", "meal_plan_id", "day_index", "sort_order"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    meal_plan_id: Mapped[str] = mapped_column(
+        ForeignKey("meal_plans.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    day_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)  # 0..6
+    meal_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    meal_slot: Mapped[str] = mapped_column(String(24), nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    meal_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    ingredients_json: Mapped[str] = mapped_column(Text, nullable=False)
+    instructions_json: Mapped[str] = mapped_column(Text, nullable=False)
+    prep_time_minutes: Mapped[int] = mapped_column(Integer, default=20, nullable=False)
+    serving_size: Mapped[str] = mapped_column(String(120), nullable=False)
+    texture_category: Mapped[str] = mapped_column(String(24), nullable=False)
+    chewing_suitability_explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    calories_kcal: Mapped[float] = mapped_column(Float, nullable=False)
+    protein_g: Mapped[float] = mapped_column(Float, nullable=False)
+    carbs_g: Mapped[float] = mapped_column(Float, nullable=False)
+    fat_g: Mapped[float] = mapped_column(Float, nullable=False)
+    fiber_g: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    calcium_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    iron_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    sodium_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    potassium_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    vitamin_c_mg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    vitamin_d_mcg: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    allergen_warnings_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    alternatives_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    safety_status: Mapped[str] = mapped_column(String(24), default="validated", nullable=False)
+    review_status: Mapped[str] = mapped_column(String(28), default="ai_generated", nullable=False)
+
+    meal_plan: Mapped[MealPlan] = relationship(back_populates="items")
+
+
+# 38. nutrition_generation_logs (quota & deduplication — zero PII or journal text)
+class NutritionGenerationLog(Base):
+    __tablename__ = "nutrition_generation_logs"
+    __table_args__ = (
+        Index("ix_nutr_gen_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    request_hash: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
+    generation_type: Mapped[str] = mapped_column(String(24), nullable=False)  # daily | weekly | regenerate
+    status: Mapped[str] = mapped_column(String(24), nullable=False)  # success | validation_failed | error | quota
+    source: Mapped[Optional[str]] = mapped_column(String(28), nullable=True)
+    model_name: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    error_code: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
