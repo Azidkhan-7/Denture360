@@ -199,9 +199,86 @@ def _system_instruction() -> str:
     )
 
 
+_DIAG_REDACT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bAIza[0-9A-Za-z\-_]{20,}\b"), "[REDACTED_KEY]"),
+    (re.compile(r"\bAQ\.[0-9A-Za-z\-_.]{12,}\b"), "[REDACTED_KEY]"),
+    (re.compile(r"\bya29\.[0-9A-Za-z\-_.]+\b"), "[REDACTED_KEY]"),
+    (re.compile(r"(?i)(authorization\s*[:=]\s*)(?:bearer\s+)?[^\s,;\"']+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9\-._~+/]+=*"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)(x-goog-api-key\s*[:=]\s*)[^\s,;\"']+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)([?&](?:key|api_key|access_token)=)[^&\s\"']+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)((?:api[_-]?key|access_token|secret|password)\s*[:=]\s*)[\"']?[^\s,;\"']+"), r"\1[REDACTED]"),
+    (re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
+    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "[REDACTED_ID]"),
+    (re.compile(r"(?<!\d)(?:\+\d[\d\-\s]{8,}\d|\d{10,})(?!\d)"), "[REDACTED_NUMBER]"),
+)
+
+_PROMPT_MARKERS: tuple[str, ...] = (
+    "Current reflection mood:",
+    "Gentle theme preference:",
+    "General denture-adjustment stage:",
+    "Avoid repeating these recent ideas:",
+)
+
+
+def _sanitize_diag_text(value: Any, *, api_key: str = "", prompt: str = "", max_len: int = 240) -> str:
+    if value is None:
+        return "none"
+    text = re.sub(r"\s+", " ", str(value)).strip()
+    if not text:
+        return "none"
+    if api_key and len(api_key) >= 6:
+        text = text.replace(api_key, "[REDACTED_KEY]")
+    for marker in _PROMPT_MARKERS:
+        if marker in text:
+            return "[REDACTED_PROMPT_CONTENT]"
+    if prompt:
+        for line in prompt.splitlines():
+            stripped = line.strip()
+            if len(stripped) >= 24 and stripped in text:
+                text = text.replace(stripped, "[REDACTED_PROMPT_CONTENT]")
+    for pattern, repl in _DIAG_REDACT_PATTERNS:
+        text = pattern.sub(repl, text)
+    if len(text) > max_len:
+        text = text[: max_len - 3] + "..."
+    return text
+
+
+def _extract_api_error_diag(exc: Any, *, api_key: str = "", prompt: str = "") -> dict[str, Any]:
+    raw_code = getattr(exc, "code", None)
+    http_status: Any = raw_code if isinstance(raw_code, int) and raw_code else "unknown"
+    google_status = _sanitize_diag_text(getattr(exc, "status", None), api_key=api_key, max_len=64)
+    message = _sanitize_diag_text(getattr(exc, "message", None), api_key=api_key, prompt=prompt, max_len=240)
+
+    reasons: list[str] = []
+    raw_details = getattr(exc, "details", None)
+    if isinstance(raw_details, dict):
+        err_obj = raw_details.get("error") if isinstance(raw_details.get("error"), dict) else raw_details
+        top_reason = err_obj.get("reason")
+        if isinstance(top_reason, str) and top_reason.strip():
+            reasons.append(top_reason.strip())
+        detail_items = err_obj.get("details")
+        if isinstance(detail_items, list):
+            for item in detail_items:
+                if isinstance(item, dict):
+                    item_reason = item.get("reason")
+                    if isinstance(item_reason, str) and item_reason.strip() and item_reason.strip() not in reasons:
+                        reasons.append(item_reason.strip())
+                    elif item.get("fieldViolations") and "fieldViolations" not in reasons:
+                        reasons.append("fieldViolations")
+    reason_text = _sanitize_diag_text(",".join(reasons[:3]) if reasons else None, api_key=api_key, max_len=120)
+    return {
+        "code": http_status,
+        "status": google_status,
+        "reason": reason_text,
+        "message": message,
+    }
+
+
 def _call_gemini_structured(prompt: str, response_schema: type, timeout_seconds: int, model_name: str, api_key: str) -> Any:
     """Executes one Gemini request via official google-genai SDK with timeout + 1 retry."""
     from google import genai
+    from google.genai import errors as genai_errors
     from google.genai import types
 
     def _invoke():
@@ -226,6 +303,7 @@ def _call_gemini_structured(prompt: str, response_schema: type, timeout_seconds:
         return response_schema.model_validate_json(raw_text)
 
     last_err: Exception | None = None
+    last_diag: str | None = None
     for attempt in range(2):
         with ThreadPoolExecutor(max_workers=1) as pool:
             fut = pool.submit(_invoke)
@@ -233,15 +311,35 @@ def _call_gemini_structured(prompt: str, response_schema: type, timeout_seconds:
                 return fut.result(timeout=timeout_seconds)
             except FuturesTimeoutError as exc:
                 last_err = exc
+                last_diag = None
                 logger.warning("Gemini timeout on attempt %d (model=%s)", attempt + 1, model_name)
+            except genai_errors.APIError as exc:
+                last_err = exc
+                diag = _extract_api_error_diag(exc, api_key=api_key, prompt=prompt)
+                last_diag = (
+                    f"APIError(http_status={diag['code']}, google_status={diag['status']}, "
+                    f"reason={diag['reason']}, message={diag['message']})"
+                )
+                logger.warning(
+                    "Gemini APIError on attempt %d (model=%s, http_status=%s, google_status=%s, reason=%s, message=%s)",
+                    attempt + 1,
+                    model_name,
+                    diag["code"],
+                    diag["status"],
+                    diag["reason"],
+                    diag["message"],
+                )
             except (ValidationError, ValueError) as exc:
                 last_err = exc
+                last_diag = None
                 logger.warning("Gemini validation error on attempt %d (model=%s)", attempt + 1, model_name)
                 break
             except Exception as exc:
                 last_err = exc
+                last_diag = None
                 logger.warning("Gemini transient error on attempt %d (model=%s, err=%s)", attempt + 1, model_name, type(exc).__name__)
-    raise RuntimeError(f"Gemini call failed: {type(last_err).__name__ if last_err else 'unknown'}")
+    detail = last_diag if last_diag else (type(last_err).__name__ if last_err else "unknown")
+    raise RuntimeError(f"Gemini call failed: {detail}")
 
 
 def _build_context_lines(

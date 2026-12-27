@@ -235,3 +235,100 @@ def test_daily_positivity_full_workflow_caching_ratelimit_and_privacy(client: Te
     assert prog["saved_thoughts"] == 1
     assert prog["mood_check_ins"] == 2
     assert prog["current_streak_days"] >= 1
+
+
+def test_gemini_positivity_api_error_diagnostics_and_redaction(monkeypatch, caplog):
+    """APIError must log redacted HTTP status, Google status, reason, and message while falling back cleanly."""
+    import logging
+    from google.genai import errors as genai_errors
+
+    fake_key = "AQ.Ab8RNPositivityKey1234567890"
+    aiza_key = "AIzaSyPositivityRedaction12345678"
+    monkeypatch.setattr(get_settings(), "GEMINI_API_KEY", fake_key)
+    monkeypatch.setattr(get_settings(), "GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+    err_payload = {
+        "error": {
+            "code": 403,
+            "status": "PERMISSION_DENIED",
+            "message": (
+                f"API key denied for {fake_key} and {aiza_key} "
+                "Authorization: Bearer bearer_secret_val x-goog-api-key=xg_secret_val "
+                "email=user@example.com phone=+1-555-234-5678 "
+                "uid=123e4567-e89b-12d3-a456-426614174000"
+            ),
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "API_KEY_INVALID",
+                    "domain": "googleapis.com",
+                }
+            ],
+        }
+    }
+    api_err = genai_errors.ClientError(403, err_payload)
+
+    class _BoomModels:
+        def generate_content(self, **_kwargs):
+            raise api_err
+
+    class _BoomClient:
+        def __init__(self, **_kwargs):
+            self.models = _BoomModels()
+
+    with caplog.at_level(logging.WARNING, logger="denture360.daily_positivity"), \
+         patch("google.genai.Client", _BoomClient):
+        result = gemini_positivity.generate_thought(language="en", mood="happy")
+
+    assert result["source"] == "fallback"
+    assert result["model_name"] is None
+    assert len(result["content_text"]) >= 8
+
+    log_text = caplog.text
+    assert "http_status=403" in log_text
+    assert "google_status=PERMISSION_DENIED" in log_text
+    assert "reason=API_KEY_INVALID" in log_text
+    assert "[REDACTED_KEY]" in log_text
+    assert "[REDACTED_EMAIL]" in log_text
+    assert "[REDACTED_NUMBER]" in log_text
+    assert "[REDACTED_ID]" in log_text
+    for secret in (
+        fake_key,
+        aiza_key,
+        "bearer_secret_val",
+        "xg_secret_val",
+        "user@example.com",
+        "555-234-5678",
+        "123e4567-e89b-12d3-a456-426614174000",
+    ):
+        assert secret not in log_text, f"Unredacted value leaked: {secret}"
+
+    # Verify prompt echo marker is also fully redacted
+    prompt_echo_err = genai_errors.ClientError(
+        400,
+        {
+            "error": {
+                "code": 400,
+                "status": "INVALID_ARGUMENT",
+                "message": "Bad input: Current reflection mood: low. Private phrase",
+                "details": [{"fieldViolations": [{"field": "contents"}]}],
+            }
+        },
+    )
+
+    class _EchoModels:
+        def generate_content(self, **_kwargs):
+            raise prompt_echo_err
+
+    class _EchoClient:
+        def __init__(self, **_kwargs):
+            self.models = _EchoModels()
+
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="denture360.daily_positivity"), \
+         patch("google.genai.Client", _EchoClient):
+        echo_res = gemini_positivity.generate_thought(language="en", mood="low")
+    assert echo_res["source"] == "fallback"
+    assert "reason=fieldViolations" in caplog.text
+    assert "[REDACTED_PROMPT_CONTENT]" in caplog.text
+    assert "Private phrase" not in caplog.text

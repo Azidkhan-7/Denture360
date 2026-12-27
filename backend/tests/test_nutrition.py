@@ -480,3 +480,122 @@ def test_catalog_dietary_tag_purity_and_strict_profile_filtering(client):
         assert not (all_keys & forbidden_set), f"{email} leaked forbidden foods: {all_keys & forbidden_set}"
         if prof_payload["dietary_pattern"] == "non_vegetarian":
             assert all_keys & (animal_meat_fish | egg_keys), "Expected non-vegetarian weekly plan to include animal protein"
+
+
+def test_gemini_nutrition_api_error_diagnostics_and_redaction(client, caplog):
+    """APIError diagnostics must capture status/reason/message, redact secrets/PII/prompt, and preserve fallback."""
+    import logging
+    from google.genai import errors as genai_errors
+
+    _seed_foods()
+    h, _ = _register_patient(client, "nutr.diag@denturecare.demo", "Diagnostic Test")
+    client.put(
+        "/api/v1/nutrition/profile",
+        headers=h,
+        json={"denture_stage": "adjusting", "chewing_comfort": 3, "dietary_pattern": "vegetarian"},
+    )
+
+    fake_key = "AQ.Ab8RNFakeSecretKey1234567890"
+    aiza_key = "AIzaSyFakeKeyForRedactionCheck12345"
+    err_payload = {
+        "error": {
+            "code": 404,
+            "status": "NOT_FOUND",
+            "message": (
+                f"Model not found for key={fake_key} AIza={aiza_key} "
+                "Authorization: Bearer tok_super_secret x-goog-api-key: hdr_secret "
+                "patient=alice@example.com phone=+919876543210 "
+                "id=123e4567-e89b-12d3-a456-426614174000 "
+                "HARD BLOCKED ALLERGENS: peanut"
+            ),
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "MODEL_NOT_FOUND",
+                    "domain": "generativelanguage.googleapis.com",
+                }
+            ],
+        }
+    }
+    api_err = genai_errors.ClientError(404, err_payload)
+    redaction_err = genai_errors.ClientError(
+        403,
+        {
+            "error": {
+                "code": 403,
+                "status": "PERMISSION_DENIED",
+                "message": (
+                    f"Denied key={fake_key} alt={aiza_key} "
+                    "Authorization: Bearer tok_super_secret x-goog-api-key: hdr_secret "
+                    "patient=alice@example.com phone=+919876543210 "
+                    "id=123e4567-e89b-12d3-a456-426614174000"
+                ),
+                "details": [{"reason": "API_KEY_INVALID"}],
+            }
+        },
+    )
+
+    with caplog.at_level(logging.WARNING, logger="denture360.nutrition"), \
+         patch("app.services.gemini_nutrition._call_gemini_day", side_effect=api_err), \
+         patch("app.services.gemini_nutrition.get_settings") as mock_cfg:
+        mock_cfg.return_value.GEMINI_API_KEY = fake_key
+        mock_cfg.return_value.GEMINI_MODEL = "gemini-2.5-flash-lite"
+        mock_cfg.return_value.GEMINI_TIMEOUT_SECONDS = 10
+
+        # Fallback disabled -> still returns 503
+        r_503 = client.post(
+            "/api/v1/nutrition/plans/generate",
+            headers=h,
+            json={"plan_scope": "daily", "use_ai_fallback_composer": False},
+        )
+        assert r_503.status_code == 503
+
+        # Fallback enabled -> preserves validated_composer fallback and exposes only sanitized notice
+        r_fb = client.post(
+            "/api/v1/nutrition/plans/generate",
+            headers=h,
+            json={"plan_scope": "daily", "use_ai_fallback_composer": True},
+        )
+        assert r_fb.status_code == 201, r_fb.text
+        body = r_fb.json()
+        assert body["plan"]["generation_source"] == "validated_composer"
+        notice = body["fallback_notice"]
+        assert "http_status=404" in notice
+        assert "google_status=NOT_FOUND" in notice
+        assert "reason=MODEL_NOT_FOUND" in notice
+        assert "[REDACTED_PROMPT_CONTENT]" in notice
+
+    with caplog.at_level(logging.WARNING, logger="denture360.nutrition"), \
+         patch("app.services.gemini_nutrition._call_gemini_day", side_effect=redaction_err), \
+         patch("app.services.gemini_nutrition.get_settings") as mock_cfg:
+        mock_cfg.return_value.GEMINI_API_KEY = fake_key
+        mock_cfg.return_value.GEMINI_MODEL = "gemini-2.5-flash-lite"
+        mock_cfg.return_value.GEMINI_TIMEOUT_SECONDS = 10
+        r_red = client.post(
+            "/api/v1/nutrition/plans/generate",
+            headers=h,
+            json={"plan_scope": "daily", "use_ai_fallback_composer": True},
+        )
+        assert r_red.status_code == 201, r_red.text
+        red_notice = r_red.json()["fallback_notice"]
+        assert "http_status=403" in red_notice
+        assert "google_status=PERMISSION_DENIED" in red_notice
+        assert "reason=API_KEY_INVALID" in red_notice
+        assert "[REDACTED_KEY]" in red_notice
+        assert "[REDACTED_EMAIL]" in red_notice
+        assert "[REDACTED_NUMBER]" in red_notice
+        assert "[REDACTED_ID]" in red_notice
+
+    combined = caplog.text + "\n" + notice + "\n" + red_notice
+    for secret in (
+        fake_key,
+        aiza_key,
+        "tok_super_secret",
+        "hdr_secret",
+        "alice@example.com",
+        "9876543210",
+        "123e4567-e89b-12d3-a456-426614174000",
+        "HARD BLOCKED ALLERGENS",
+        "peanut",
+    ):
+        assert secret not in combined, f"Unredacted value leaked: {secret}"
