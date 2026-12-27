@@ -74,7 +74,7 @@ class RegeneratePlanRequest(BaseModel):
 
 class GeminiIngredientRef(BaseModel):
     food_key: str = Field(min_length=2, max_length=64)
-    quantity_g: float = Field(gt=0, le=600)
+    quantity_g: float = Field(ge=1, le=600)
     prep_note: str = Field(default="", max_length=200)
 
     @field_validator("prep_note", mode="before")
