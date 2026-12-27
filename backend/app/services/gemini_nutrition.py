@@ -109,6 +109,22 @@ def _build_day_prompt(
     return "\n".join(parts)
 
 
+def _safe_validation_summary(exc: Exception) -> str:
+    """Returns non-PII error location/type metadata only (never raw model text)."""
+    if isinstance(exc, ValidationError):
+        parts = []
+        for err in exc.errors()[:4]:
+            loc = ".".join(str(x) for x in err.get("loc", ()))
+            etype = str(err.get("type", "validation_error"))
+            parts.append(f"{loc}:{etype}" if loc else etype)
+        if parts:
+            return "Malformed structured output (" + ", ".join(parts) + ")"
+    reason = str(exc).strip()
+    if reason in ("Empty Gemini nutrition response.",) or reason.startswith("Truncated Gemini response"):
+        return reason
+    return f"Malformed structured output: {type(exc).__name__}"
+
+
 def _call_gemini_day(
     prompt: str,
     model_name: str,
@@ -125,13 +141,20 @@ def _call_gemini_day(
             response_mime_type="application/json",
             response_schema=GeminiDayPlanPayload,
             temperature=0.7,
-            max_output_tokens=2400,
+            max_output_tokens=6144,
         )
         response = client.models.generate_content(
             model=model_name,
             contents=prompt,
             config=config,
         )
+        candidates = getattr(response, "candidates", None) or []
+        finish_reason = None
+        if candidates:
+            fr = getattr(candidates[0], "finish_reason", None)
+            finish_reason = str(fr) if fr is not None else None
+        if finish_reason and "MAX_TOKENS" in finish_reason.upper():
+            raise ValueError(f"Truncated Gemini response (finish_reason={finish_reason})")
         if getattr(response, "parsed", None) is not None:
             parsed = response.parsed
             if isinstance(parsed, GeminiDayPlanPayload):
@@ -165,7 +188,7 @@ def generate_validated_day_with_gemini(
     if not api_key:
         raise GeminiUnavailableError("GEMINI_API_KEY is not configured.")
     model_name = (settings.GEMINI_MODEL or "gemini-2.5-flash-lite").strip()
-    timeout_s = max(10, int(settings.GEMINI_TIMEOUT_SECONDS) + 10)  # allow meal plan structured JSON
+    timeout_s = max(20, int(settings.GEMINI_TIMEOUT_SECONDS) + 15)  # allow full 5-meal structured JSON
 
     avoid = avoid_meal_names or []
     last_violations: list[str] = []
@@ -178,8 +201,14 @@ def generate_validated_day_with_gemini(
             logger.warning("Gemini nutrition timeout attempt=%d model=%s", attempt + 1, model_name)
             raise GeminiUnavailableError("Gemini request timed out.") from exc
         except (ValidationError, ValueError) as exc:
-            last_violations = [f"Malformed structured output: {type(exc).__name__}"]
-            logger.warning("Gemini nutrition schema invalid attempt=%d model=%s", attempt + 1, model_name)
+            summary = _safe_validation_summary(exc)
+            last_violations = [summary]
+            logger.warning(
+                "Gemini nutrition schema invalid attempt=%d model=%s detail=%s",
+                attempt + 1,
+                model_name,
+                summary,
+            )
             continue
         except Exception as exc:
             logger.warning("Gemini nutrition API error attempt=%d err=%s", attempt + 1, type(exc).__name__)

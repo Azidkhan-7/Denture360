@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 DentureStage = Literal["newly_fitted", "adjusting", "established"]
 TextureCategory = Literal["very_soft", "soft_mashable", "easy_to_chew", "regular"]
@@ -75,19 +75,38 @@ class RegeneratePlanRequest(BaseModel):
 class GeminiIngredientRef(BaseModel):
     food_key: str = Field(min_length=2, max_length=64)
     quantity_g: float = Field(gt=0, le=600)
-    prep_note: str = Field(default="", max_length=120)
+    prep_note: str = Field(default="", max_length=200)
+
+    @field_validator("prep_note", mode="before")
+    @classmethod
+    def _coerce_prep_note(cls, v):
+        return "" if v is None else str(v).strip()[:200]
 
 
 class GeminiMealCandidate(BaseModel):
     meal_slot: MealSlot
-    meal_name: str = Field(min_length=3, max_length=160)
-    ingredients: list[GeminiIngredientRef] = Field(min_length=1, max_length=8)
-    instructions: list[str] = Field(min_length=1, max_length=8)
+    meal_name: str = Field(min_length=3, max_length=200)
+    ingredients: list[GeminiIngredientRef] = Field(min_length=1, max_length=12)
+    instructions: list[str] = Field(min_length=1, max_length=12)
     prep_time_minutes: int = Field(ge=2, le=180)
     serving_size: str = Field(min_length=2, max_length=120)
     texture_category: TextureCategory
-    chewing_suitability_explanation: str = Field(min_length=8, max_length=320)
-    suitable_alternatives: list[str] = Field(default_factory=list, max_length=3)
+    chewing_suitability_explanation: str = Field(min_length=8, max_length=500)
+    suitable_alternatives: list[str] = Field(default_factory=list, max_length=5)
+
+    @field_validator("serving_size", mode="before")
+    @classmethod
+    def _coerce_serving_size(cls, v):
+        return "" if v is None else str(v).strip()[:120]
+
+    @field_validator("suitable_alternatives", mode="before")
+    @classmethod
+    def _coerce_alternatives(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, list):
+            return [str(x).strip()[:200] for x in v if x is not None and str(x).strip()][:5]
+        return v
 
 
 class GeminiDayPlanPayload(BaseModel):
