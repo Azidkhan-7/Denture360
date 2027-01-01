@@ -13,6 +13,7 @@ interface AuthContextValue {
   profileId: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<UserSummary>;
+  adminLogin: (email: string, password: string) => Promise<UserSummary>;
   register: (payload: Record<string, any>) => Promise<UserSummary>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -66,6 +67,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return data.user;
   }, []);
 
+  const adminLogin = useCallback(async (email: string, password: string) => {
+    const data = await apiRequest<{
+      access_token: string;
+      refresh_token: string;
+      user: UserSummary;
+      profile_id: string | null;
+    }>('/auth/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    setStoredTokens(data.access_token, data.refresh_token);
+    setUser(data.user);
+    setProfileId(data.profile_id);
+    return data.user;
+  }, []);
+
   const register = useCallback(async (payload: Record<string, any>) => {
     const data = await apiRequest<{
       access_token: string;
@@ -101,7 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, profileId, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, profileId, loading, login, adminLogin, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

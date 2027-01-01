@@ -1,4 +1,4 @@
-export type UserRole = 'patient' | 'doctor' | 'caregiver' | 'admin';
+export type UserRole = 'patient' | 'doctor' | 'caregiver' | 'admin' | 'SUPER_ADMIN';
 export type LangCode = 'en' | 'hi' | 'mr';
 
 export interface UserSummary {
@@ -7,6 +7,7 @@ export interface UserSummary {
   full_name: string;
   phone?: string | null;
   role: UserRole;
+  admin_code?: string | null;
   preferred_language: LangCode;
   is_active: boolean;
   is_sample_data: boolean;
@@ -44,7 +45,7 @@ export interface DoctorSummary {
   bio?: string | null;
   years_experience: number;
   consultation_fee?: number | null;
-  verification_status: 'pending' | 'verified' | 'rejected' | 'suspended';
+  verification_status: 'pending' | 'verified' | 'rejected' | 'suspended' | 'documents_requested';
   patient_count: number;
   is_sample_data?: boolean;
   availability: Array<{

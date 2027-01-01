@@ -27,7 +27,7 @@ from app.services.permissions import (
 router = APIRouter(prefix="/appointments", tags=["Appointments"])
 
 
-def _serialize_appointment(db: Session, a: Appointment) -> dict:
+def _serialize_appointment(db: Session, a: Appointment, *, include_clinical_notes: bool = True) -> dict:
     p = db.get(Patient, a.patient_id)
     pu = db.get(User, p.user_id) if p else None
     doc = db.get(Doctor, a.doctor_id)
@@ -46,8 +46,8 @@ def _serialize_appointment(db: Session, a: Appointment) -> dict:
         "reason": a.reason,
         "visit_type": a.visit_type,
         "status": a.status,
-        "patient_notes": a.patient_notes,
-        "consultation_notes": a.consultation_notes,
+        "patient_notes": a.patient_notes if include_clinical_notes else None,
+        "consultation_notes": a.consultation_notes if include_clinical_notes else None,
         "follow_up_date": a.follow_up_date.isoformat() if a.follow_up_date else None,
         "cancelled_reason": a.cancelled_reason,
         "created_at": a.created_at.isoformat(),
@@ -89,7 +89,7 @@ def book_appointment(
 
     if current_user.role == "patient":
         patient = get_patient_for_user(db, current_user)
-    elif current_user.role in ("doctor", "admin"):
+    elif current_user.role == "doctor":
         if not payload.patient_id:
             raise HTTPException(status_code=422, detail="patient_id is required when scheduling for a patient.")
         patient = db.get(Patient, payload.patient_id)
@@ -97,7 +97,7 @@ def book_appointment(
             raise HTTPException(status_code=404, detail="Patient not found.")
         assert_can_view_patient(db, current_user, patient)
     else:
-        raise HTTPException(status_code=403, detail="Caregivers cannot directly book appointments.")
+        raise HTTPException(status_code=403, detail="Only patients or verified doctors can book clinical appointments.")
 
     _check_slot_available(db, doc.id, payload.appointment_date, payload.slot_time)
 
@@ -190,7 +190,8 @@ def list_appointments(
         if not approved_ids:
             return []
         q = q.filter(Appointment.patient_id.in_(approved_ids))
-    # admin sees all
+    elif current_user.role != "SUPER_ADMIN":
+        raise HTTPException(status_code=403, detail="Not authorized to list platform appointments.")
 
     if patient_id:
         p = db.get(Patient, patient_id)
@@ -202,7 +203,8 @@ def list_appointments(
         q = q.filter(Appointment.status == status_filter)
 
     rows = q.order_by(Appointment.appointment_date.desc(), Appointment.slot_time.desc()).all()
-    return [_serialize_appointment(db, a) for a in rows]
+    include_notes = current_user.role not in ("SUPER_ADMIN", "admin")
+    return [_serialize_appointment(db, a, include_clinical_notes=include_notes) for a in rows]
 
 
 @router.put("/{appointment_id}")
@@ -220,8 +222,7 @@ def update_appointment(
     patient = db.get(Patient, appt.patient_id)
     doc = db.get(Doctor, appt.doctor_id)
     allowed = (
-        current_user.role == "admin"
-        or (patient and patient.user_id == current_user.id)
+        (patient and patient.user_id == current_user.id)
         or (doc and doc.user_id == current_user.id)
     )
     if not allowed:
@@ -242,9 +243,9 @@ def update_appointment(
         appt.status = payload.status
     if payload.patient_notes is not None:
         appt.patient_notes = payload.patient_notes
-    if payload.consultation_notes is not None and current_user.role in ("doctor", "admin"):
+    if payload.consultation_notes is not None and current_user.role == "doctor":
         appt.consultation_notes = payload.consultation_notes
-    if payload.follow_up_date is not None and current_user.role in ("doctor", "admin"):
+    if payload.follow_up_date is not None and current_user.role == "doctor":
         appt.follow_up_date = payload.follow_up_date
     if payload.cancelled_reason is not None:
         appt.cancelled_reason = payload.cancelled_reason
@@ -297,8 +298,7 @@ def cancel_appointment(
     patient = db.get(Patient, appt.patient_id)
     doc = db.get(Doctor, appt.doctor_id)
     if not (
-        current_user.role == "admin"
-        or (patient and patient.user_id == current_user.id)
+        (patient and patient.user_id == current_user.id)
         or (doc and doc.user_id == current_user.id)
     ):
         raise HTTPException(status_code=403, detail="Not authorized to cancel this appointment.")

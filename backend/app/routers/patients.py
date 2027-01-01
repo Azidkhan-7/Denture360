@@ -333,7 +333,7 @@ def get_patient_detail(
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found.")
     assert_can_view_patient(db, current_user, patient)
-    include_consent = current_user.id == patient.user_id or current_user.role == "admin"
+    include_consent = current_user.id == patient.user_id
     return _serialize_patient(db, patient, include_consent_code=include_consent)
 
 

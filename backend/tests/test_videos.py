@@ -13,8 +13,8 @@ from app.services.youtube import YouTubeServiceError, parse_iso_duration
 DEMO_PASSWORD = "DemoCare#2026"
 
 
-def _login(client: TestClient, email: str) -> dict[str, str]:
-    r = client.post("/api/v1/auth/login", json={"email": email, "password": DEMO_PASSWORD})
+def _login(client: TestClient, email: str, password: str = DEMO_PASSWORD) -> dict[str, str]:
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
@@ -44,7 +44,7 @@ def test_parse_iso_duration():
 
 
 def test_video_hub_full_workflow_and_rbac(client: TestClient, monkeypatch):
-    admin_h = _login(client, "admin@denturecare.demo")
+    admin_h = _login(client, "pytest.superadmin@denturecare.demo", "PytestAdmin#2027!")
     patient_h = _login(client, "ramesh@denturecare.demo")
     patient2_h = _login(client, "sunita@denturecare.demo")
     doctor_h = _login(client, "dr.ananya@denturecare.demo")

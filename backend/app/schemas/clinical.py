@@ -68,8 +68,8 @@ class PatientHistoryCreate(BaseModel):
 
 class DoctorVerifyRequest(BaseModel):
     doctor_id: str
-    status: Literal["verified", "rejected", "suspended", "pending"]
-    verification_notes: Optional[str] = None
+    status: Literal["verified", "rejected", "suspended", "pending", "documents_requested"]
+    verification_notes: Optional[str] = Field(default=None, max_length=1000)
 
 
 class DoctorProfileUpdate(BaseModel):

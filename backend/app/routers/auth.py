@@ -324,6 +324,79 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     )
 
 
+@router.post("/admin/login", response_model=AuthTokenResponse)
+def admin_login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    email = payload.email.lower().strip()
+    user = db.query(User).filter(User.email == email).first()
+    if not user or not verify_password(payload.password, user.password_hash):
+        record_audit_log(
+            db,
+            action="auth.admin_login_failed",
+            entity_type="user",
+            outcome="denied",
+            details={"email": email},
+            ip_address=client_ip(request),
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid administrator credentials.",
+        )
+    if user.role != "SUPER_ADMIN":
+        record_audit_log(
+            db,
+            action="auth.admin_login_denied",
+            entity_type="user",
+            actor_user_id=user.id,
+            entity_id=user.id,
+            outcome="denied",
+            details={"role": user.role},
+            ip_address=client_ip(request),
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Super Admin authorization is required to access the Admin Portal.",
+        )
+    if not user.is_active:
+        record_audit_log(
+            db,
+            action="auth.admin_login_denied",
+            entity_type="user",
+            actor_user_id=user.id,
+            entity_id=user.id,
+            outcome="denied",
+            details={"reason": "inactive"},
+            ip_address=client_ip(request),
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This administrator account is inactive.",
+        )
+
+    user.last_login_at = utcnow()
+    access_token, raw_refresh = _issue_tokens(db, user)
+    record_audit_log(
+        db,
+        action="auth.admin_login",
+        entity_type="user",
+        actor_user_id=user.id,
+        entity_id=user.id,
+        details={"admin_code": user.admin_code},
+        ip_address=client_ip(request),
+    )
+    db.commit()
+    db.refresh(user)
+
+    return AuthTokenResponse(
+        access_token=access_token,
+        refresh_token=raw_refresh,
+        user=UserSummary.model_validate(user),
+        profile_id=None,
+    )
+
+
 @router.post("/refresh", response_model=AuthTokenResponse)
 def refresh(payload: RefreshRequest, db: Session = Depends(get_db)):
     token_hash = hash_token(payload.refresh_token)

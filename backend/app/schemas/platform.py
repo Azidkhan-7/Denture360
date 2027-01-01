@@ -47,3 +47,4 @@ class AdminAssignDoctorRequest(BaseModel):
 
 class AdminUserStatusRequest(BaseModel):
     is_active: bool
+    reason: Optional[str] = Field(default=None, max_length=240)

@@ -83,7 +83,7 @@ def test_full_end_to_end_acceptance_workflow(client):
     d_id = doc_reg.json()["profile_id"]
 
     # Unverified doctor cannot scan QR or receive patient appointments
-    admin_auth = _login(client, "admin@denturecare.demo")
+    admin_auth = _login(client, "pytest.superadmin@denturecare.demo", "PytestAdmin#2027!")
     admin_token = admin_auth["access_token"]
 
     verify = client.post(
@@ -285,7 +285,7 @@ def test_full_end_to_end_acceptance_workflow(client):
 
 
 def test_admin_audit_and_education_endpoints(client):
-    admin_token = _login(client, "admin@denturecare.demo")["access_token"]
+    admin_token = _login(client, "pytest.superadmin@denturecare.demo", "PytestAdmin#2027!")["access_token"]
     ov = client.get("/api/v1/admin/overview", headers=_headers(admin_token))
     assert ov.status_code == 200
     assert ov.json()["role_counts"]["patients"] >= 3

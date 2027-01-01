@@ -38,6 +38,7 @@ from app.services.permissions import (
     get_current_user,
     get_doctor_for_user,
     require_roles,
+    require_super_admin,
 )
 
 router = APIRouter(prefix="/doctors", tags=["Doctors"])
@@ -166,6 +167,23 @@ def doctor_dashboard_summary(
     db: Session = Depends(get_db),
 ):
     doc = get_doctor_for_user(db, current_user)
+    if doc.verification_status != "verified":
+        # Unverified doctors may view their own verification status banner only — zero clinical data
+        return {
+            "doctor": _serialize_doctor(db, doc),
+            "metrics": {
+                "assigned_patients": 0,
+                "memory_support_patients": 0,
+                "today_appointments": 0,
+                "open_discomfort_reports": 0,
+                "pending_follow_ups": 0,
+                "pending_requests": 0,
+            },
+            "today_appointments": [],
+            "upcoming_follow_ups": [],
+            "hygiene_trend": [],
+            "recent_activity": [],
+        }
     today = date.today()
     week_ago = today - timedelta(days=6)
 
@@ -279,6 +297,11 @@ def doctor_discomfort_reports(
     db: Session = Depends(get_db),
 ):
     doc = get_doctor_for_user(db, current_user)
+    if doc.verification_status != "verified":
+        raise HTTPException(
+            status_code=403,
+            detail="Doctor verification is required before viewing patient discomfort reports.",
+        )
     patient_ids = [p.id for p in db.query(Patient).filter(Patient.assigned_doctor_id == doc.id).all()]
     if not patient_ids:
         return []
@@ -525,24 +548,32 @@ def get_doctor_detail(doctor_id: str, db: Session = Depends(get_db)):
 def verify_doctor(
     payload: DoctorVerifyRequest,
     request: Request,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     doc = db.get(Doctor, payload.doctor_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Doctor not found.")
+    notes_clean = (payload.verification_notes or "").strip() or None
+    if payload.status == "documents_requested" and not notes_clean:
+        raise HTTPException(
+            status_code=422,
+            detail="Please specify which additional documents are requested.",
+        )
+    previous_status = doc.verification_status
     doc.verification_status = payload.status
-    doc.verification_notes = payload.verification_notes
+    doc.verification_notes = notes_clean
     doc.verified_by_user_id = admin_user.id
     doc.verified_at = utcnow() if payload.status == "verified" else doc.verified_at
 
+    status_label = payload.status.replace("_", " ").title()
     get_notification_adapter().dispatch(
         db,
         NotificationPayload(
             user_id=doc.user_id,
             category="system",
-            title=f"Doctor verification status: {payload.status.title()}",
-            body=payload.verification_notes or f"Your profile has been marked as {payload.status} by an administrator.",
+            title=f"Doctor verification status: {status_label}",
+            body=notes_clean or f"Your profile has been marked as {status_label.lower()} by a Super Admin.",
             severity="info" if payload.status == "verified" else "warning",
         ),
     )
@@ -552,7 +583,11 @@ def verify_doctor(
         entity_type="doctor",
         actor_user_id=admin_user.id,
         entity_id=doc.id,
-        details={"status": payload.status, "notes": payload.verification_notes},
+        details={
+            "previous_status": previous_status,
+            "status": payload.status,
+            "notes": notes_clean,
+        },
         ip_address=client_ip(request),
     )
     db.commit()
@@ -573,8 +608,16 @@ def get_doctor_patients(
     if current_user.role == "doctor":
         if doc.user_id != current_user.id:
             raise HTTPException(status_code=403, detail="Doctors can only list their own assigned patients.")
-    elif current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="Not authorized to list doctor patients.")
+        if doc.verification_status != "verified":
+            raise HTTPException(
+                status_code=403,
+                detail="Doctor verification is required before accessing clinical patient lists.",
+            )
+    else:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the assigned verified doctor can list clinical patient records.",
+        )
 
     # Include directly assigned patients + patients temporarily authorized via QR scan in last 24h
     cutoff = utcnow() - timedelta(hours=24)

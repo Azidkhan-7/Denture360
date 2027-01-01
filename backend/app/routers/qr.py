@@ -280,7 +280,7 @@ def generate_qr(
 def scan_qr(
     payload: QrScanRequest,
     request: Request,
-    current_user: User = Depends(require_roles("doctor", "admin")),
+    current_user: User = Depends(require_roles("doctor")),
     db: Session = Depends(get_db),
 ):
     raw_token = parse_qr_payload(payload.token)
@@ -409,7 +409,7 @@ def scan_qr(
 @router.get("/patient/{token}/activity")
 def get_qr_patient_activity(
     token: str,
-    current_user: User = Depends(require_roles("doctor", "admin")),
+    current_user: User = Depends(require_roles("doctor")),
     db: Session = Depends(get_db),
 ):
     raw_token = parse_qr_payload(token)
@@ -483,7 +483,7 @@ def list_qr_access_logs(
         q = q.filter(QrAccessLog.patient_id == p.id)
     elif current_user.role == "doctor":
         q = q.filter(QrAccessLog.scanned_by_user_id == current_user.id)
-    elif current_user.role == "admin":
+    elif current_user.role == "SUPER_ADMIN":
         if patient_id:
             q = q.filter(QrAccessLog.patient_id == patient_id)
     else:

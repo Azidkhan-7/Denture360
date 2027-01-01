@@ -119,7 +119,7 @@ def update_link(
 
     is_patient_owner = patient and patient.user_id == current_user.id
     is_caregiver_owner = cg and cg.user_id == current_user.id
-    is_admin = current_user.role == "admin"
+    is_admin = current_user.role == "SUPER_ADMIN"
 
     if not (is_patient_owner or is_caregiver_owner or is_admin):
         raise HTTPException(status_code=403, detail="Not authorized to update this caregiver link.")

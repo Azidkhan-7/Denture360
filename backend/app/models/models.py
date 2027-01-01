@@ -51,7 +51,7 @@ class TimestampMixin:
 class User(Base, TimestampMixin):
     __tablename__ = "users"
     __table_args__ = (
-        CheckConstraint("role IN ('patient','doctor','caregiver','admin')", name="ck_users_role"),
+        CheckConstraint("role IN ('patient','doctor','caregiver','admin','SUPER_ADMIN')", name="ck_users_role"),
         CheckConstraint("preferred_language IN ('en','hi','mr')", name="ck_users_lang"),
     )
 
@@ -61,6 +61,7 @@ class User(Base, TimestampMixin):
     full_name: Mapped[str] = mapped_column(String(160), nullable=False)
     phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     role: Mapped[str] = mapped_column(String(24), index=True, nullable=False)
+    admin_code: Mapped[Optional[str]] = mapped_column(String(32), unique=True, index=True, nullable=True)
     preferred_language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_sample_data: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -91,7 +92,7 @@ class Doctor(Base, TimestampMixin):
     __tablename__ = "doctors"
     __table_args__ = (
         CheckConstraint(
-            "verification_status IN ('pending','verified','rejected','suspended')",
+            "verification_status IN ('pending','verified','rejected','suspended','documents_requested')",
             name="ck_doctors_verification_status",
         ),
     )

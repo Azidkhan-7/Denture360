@@ -19,6 +19,7 @@ from app.models import (
     Patient,
     PositivityMessage,
     QrAccessLog,
+    RefreshToken,
     RfidDetection,
     RfidDevice,
     TaskLog,
@@ -31,15 +32,16 @@ from app.schemas.platform import (
     EducationalContentUpdate,
     PositivityCreate,
 )
+from app.security import utcnow
 from app.services.audit import record_audit_log
-from app.services.permissions import client_ip, require_roles
+from app.services.permissions import client_ip, require_super_admin
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
 
 
 @router.get("/overview")
 def admin_overview(
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     today = date.today()
@@ -48,6 +50,7 @@ def admin_overview(
         "doctors": db.query(User).filter(User.role == "doctor").count(),
         "caregivers": db.query(User).filter(User.role == "caregiver").count(),
         "admins": db.query(User).filter(User.role == "admin").count(),
+        "super_admins": db.query(User).filter(User.role == "SUPER_ADMIN").count(),
     }
     appt_by_status = {}
     for st in ["requested", "confirmed", "completed", "cancelled", "rescheduled"]:
@@ -69,8 +72,12 @@ def admin_overview(
 
     return {
         "role_counts": role_counts,
+        "inactive_users": db.query(User).filter(User.is_active.is_(False)).count(),
         "pending_doctor_verifications": db.query(Doctor).filter(Doctor.verification_status == "pending").count(),
+        "documents_requested_doctors": db.query(Doctor).filter(Doctor.verification_status == "documents_requested").count(),
         "verified_doctors": db.query(Doctor).filter(Doctor.verification_status == "verified").count(),
+        "rejected_doctors": db.query(Doctor).filter(Doctor.verification_status == "rejected").count(),
+        "suspended_doctors": db.query(Doctor).filter(Doctor.verification_status == "suspended").count(),
         "active_dentures": db.query(Denture).filter(Denture.status == "active").count(),
         "caregiver_links_approved": db.query(CaregiverLink).filter(CaregiverLink.status == "approved").count(),
         "open_discomfort_reports": db.query(DiscomfortLog).filter(DiscomfortLog.status == "open").count(),
@@ -85,12 +92,23 @@ def admin_overview(
 @router.get("/users")
 def list_users(
     role: str | None = Query(default=None),
-    _admin: User = Depends(require_roles("admin")),
+    is_active: bool | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=120),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     q = db.query(User)
     if role:
         q = q.filter(User.role == role)
+    if is_active is not None:
+        q = q.filter(User.is_active.is_(is_active))
+    if search and search.strip():
+        pat = f"%{search.strip()}%"
+        q = q.filter(
+            (User.full_name.ilike(pat))
+            | (User.email.ilike(pat))
+            | (User.admin_code.ilike(pat))
+        )
     users = q.order_by(User.created_at.desc()).all()
     out = []
     for u in users:
@@ -103,16 +121,19 @@ def list_users(
                     "license_number": d.license_number,
                     "specialization": d.specialization,
                     "qualification": d.qualification,
+                    "clinic_name": d.clinic_name,
                     "verification_status": d.verification_status,
+                    "verification_notes": d.verification_notes,
+                    "verified_at": d.verified_at.isoformat() if d.verified_at else None,
                 }
         elif u.role == "patient":
             p = db.query(Patient).filter(Patient.user_id == u.id).first()
             if p:
+                # Non-clinical account metadata only (no medical flags/allergies/notes)
                 extra = {
                     "patient_id": p.id,
                     "patient_code": p.patient_code,
                     "assigned_doctor_id": p.assigned_doctor_id,
-                    "alzheimers_flag": p.alzheimers_flag,
                 }
         elif u.role == "caregiver":
             c = db.query(Caregiver).filter(Caregiver.user_id == u.id).first()
@@ -130,9 +151,11 @@ def list_users(
                 "full_name": u.full_name,
                 "phone": u.phone,
                 "role": u.role,
+                "admin_code": u.admin_code,
                 "preferred_language": u.preferred_language,
                 "is_active": u.is_active,
                 "is_sample_data": u.is_sample_data,
+                "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
                 "created_at": u.created_at.isoformat(),
                 **extra,
             }
@@ -145,22 +168,36 @@ def set_user_status(
     user_id: str,
     payload: AdminUserStatusRequest,
     request: Request,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     u = db.get(User, user_id)
     if not u:
         raise HTTPException(status_code=404, detail="User not found.")
     if u.id == admin_user.id and not payload.is_active:
-        raise HTTPException(status_code=400, detail="Administrators cannot deactivate their own account.")
+        raise HTTPException(status_code=400, detail="Super Admin cannot deactivate their own account.")
+    if u.role == "SUPER_ADMIN" and not payload.is_active:
+        raise HTTPException(status_code=403, detail="Super Admin accounts cannot be suspended via this endpoint.")
+    previous = u.is_active
     u.is_active = payload.is_active
+    if not payload.is_active:
+        # Immediately revoke active refresh tokens when suspending an account
+        db.query(RefreshToken).filter(
+            RefreshToken.user_id == u.id,
+            RefreshToken.revoked_at.is_(None),
+        ).update({"revoked_at": utcnow()})
     record_audit_log(
         db,
         action="admin.user_status_change",
         entity_type="user",
         actor_user_id=admin_user.id,
         entity_id=u.id,
-        details={"is_active": payload.is_active},
+        details={
+            "previous_is_active": previous,
+            "is_active": payload.is_active,
+            "target_role": u.role,
+            "reason": (payload.reason or "").strip()[:240] or None,
+        },
         ip_address=client_ip(request),
     )
     db.commit()
@@ -171,7 +208,7 @@ def set_user_status(
 def assign_doctor_to_patient(
     payload: AdminAssignDoctorRequest,
     request: Request,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     p = db.get(Patient, payload.patient_id)
@@ -196,7 +233,7 @@ def assign_doctor_to_patient(
 
 @router.get("/caregiver-links")
 def list_all_caregiver_links(
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     links = db.query(CaregiverLink).order_by(CaregiverLink.created_at.desc()).all()
@@ -222,7 +259,7 @@ def list_all_caregiver_links(
 
 @router.get("/content")
 def admin_list_content(
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     rows = db.query(EducationalContent).order_by(EducationalContent.updated_at.desc()).all()
@@ -246,7 +283,7 @@ def admin_list_content(
 @router.post("/content", status_code=status.HTTP_201_CREATED)
 def admin_create_content(
     payload: EducationalContentCreate,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     if db.query(EducationalContent).filter(EducationalContent.slug == payload.slug).first():
@@ -269,7 +306,7 @@ def admin_create_content(
 def admin_update_content(
     content_id: str,
     payload: EducationalContentUpdate,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     item = db.get(EducationalContent, content_id)
@@ -291,12 +328,22 @@ def admin_update_content(
 @router.delete("/content/{content_id}")
 def admin_delete_content(
     content_id: str,
-    _admin: User = Depends(require_roles("admin")),
+    request: Request,
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     item = db.get(EducationalContent, content_id)
     if not item:
         raise HTTPException(status_code=404, detail="Educational content not found.")
+    record_audit_log(
+        db,
+        action="admin.content_delete",
+        entity_type="educational_content",
+        actor_user_id=admin_user.id,
+        entity_id=item.id,
+        details={"slug": item.slug},
+        ip_address=client_ip(request),
+    )
     db.delete(item)
     db.commit()
     return {"deleted": True}
@@ -305,13 +352,24 @@ def admin_delete_content(
 @router.post("/positivity", status_code=status.HTTP_201_CREATED)
 def admin_create_positivity(
     payload: PositivityCreate,
-    _admin: User = Depends(require_roles("admin")),
+    request: Request,
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     if db.query(PositivityMessage).filter(PositivityMessage.day_index == payload.day_index).first():
         raise HTTPException(status_code=409, detail="A message already exists for this day index.")
     row = PositivityMessage(**payload.model_dump())
     db.add(row)
+    db.flush()
+    record_audit_log(
+        db,
+        action="admin.positivity_create",
+        entity_type="positivity_message",
+        actor_user_id=admin_user.id,
+        entity_id=row.id,
+        details={"day_index": row.day_index},
+        ip_address=client_ip(request),
+    )
     db.commit()
     db.refresh(row)
     return {"id": row.id, "day_index": row.day_index}
@@ -320,13 +378,16 @@ def admin_create_positivity(
 @router.get("/audit-logs")
 def list_audit_logs(
     action: str | None = Query(default=None),
+    outcome: str | None = Query(default=None),
     limit: int = Query(default=100, ge=1, le=500),
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     q = db.query(AuditLog)
     if action:
         q = q.filter(AuditLog.action.ilike(f"%{action.strip()}%"))
+    if outcome in ("success", "denied", "error"):
+        q = q.filter(AuditLog.outcome == outcome)
     rows = q.order_by(AuditLog.created_at.desc()).limit(limit).all()
     out = []
     for r in rows:
@@ -336,6 +397,7 @@ def list_audit_logs(
                 "id": r.id,
                 "actor_name": actor.full_name if actor else "Anonymous / System",
                 "actor_role": actor.role if actor else "system",
+                "actor_admin_code": actor.admin_code if actor else None,
                 "action": r.action,
                 "entity_type": r.entity_type,
                 "entity_id": r.entity_id,

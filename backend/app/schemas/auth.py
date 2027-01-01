@@ -5,7 +5,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
-RoleType = Literal["patient", "doctor", "caregiver", "admin"]
+RoleType = Literal["patient", "doctor", "caregiver", "admin", "SUPER_ADMIN"]
 LangType = Literal["en", "hi", "mr"]
 
 
@@ -51,6 +51,7 @@ class UserSummary(BaseModel):
     full_name: str
     phone: Optional[str] = None
     role: str
+    admin_code: Optional[str] = None
     preferred_language: str
     is_active: bool
     is_sample_data: bool

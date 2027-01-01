@@ -89,7 +89,7 @@ export const StatusBadge: React.FC<{ status: string; label?: string; dot?: boole
   if (['verified', 'completed', 'confirmed', 'approved', 'connected', 'active', 'resolved', 'immediate', 'assigned'].includes(s)) {
     cls = 'bg-light-mint text-deep-teal border border-mint-border';
     dotCls = 'bg-emerald';
-  } else if (['pending', 'requested', 'rescheduled', 'not_confirmed', 'snoozed', 'reviewed', 'near', 'standby', 'paired', 'scheduled', 'triggered'].includes(s)) {
+  } else if (['pending', 'documents_requested', 'requested', 'rescheduled', 'not_confirmed', 'snoozed', 'reviewed', 'near', 'standby', 'paired', 'scheduled', 'triggered'].includes(s)) {
     cls = 'bg-[#FBF3E4] text-[#7A4E0D] border border-[#EBD8B4]';
     dotCls = 'bg-[#C98821]';
   } else if (['cancelled', 'rejected', 'suspended', 'revoked', 'out_of_range', 'open', 'denied', 'disconnected'].includes(s)) {

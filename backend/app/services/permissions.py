@@ -16,6 +16,8 @@ from app.security import decode_access_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
+SUPER_ADMIN_ROLE = "SUPER_ADMIN"
+
 
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
@@ -60,6 +62,15 @@ def require_roles(*allowed_roles: str):
     return _checker
 
 
+def require_super_admin(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != SUPER_ADMIN_ROLE:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This action requires SUPER_ADMIN authorization.",
+        )
+    return current_user
+
+
 def get_patient_for_user(db: Session, user: User) -> Patient:
     patient = db.query(Patient).filter(Patient.user_id == user.id).first()
     if not patient:
@@ -98,8 +109,11 @@ def has_recent_qr_authorization(db: Session, doctor_user_id: str, patient_id: st
 
 def assert_can_view_patient(db: Session, user: User, patient: Patient) -> None:
     """Enforces least-privilege access to patient records across all roles."""
-    if user.role == "admin":
-        return
+    if user.role in (SUPER_ADMIN_ROLE, "admin"):
+        raise HTTPException(
+            status_code=403,
+            detail="Administrative accounts do not have unrestricted access to clinical patient records.",
+        )
     if user.role == "patient":
         if patient.user_id == user.id:
             return
@@ -108,6 +122,11 @@ def assert_can_view_patient(db: Session, user: User, patient: Patient) -> None:
         doctor = db.query(Doctor).filter(Doctor.user_id == user.id).first()
         if not doctor:
             raise HTTPException(status_code=403, detail="Doctor profile required.")
+        if doctor.verification_status != "verified":
+            raise HTTPException(
+                status_code=403,
+                detail="Doctor verification is required before accessing clinical patient records.",
+            )
         if patient.assigned_doctor_id == doctor.id:
             return
         if has_recent_qr_authorization(db, user.id, patient.id):

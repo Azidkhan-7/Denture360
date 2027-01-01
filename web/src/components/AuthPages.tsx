@@ -5,7 +5,6 @@ import {
   HeartHandshake,
   QrCode,
   Radio,
-  ShieldCheck,
   Stethoscope,
   UserCheck,
   Users,
@@ -22,7 +21,6 @@ const DEMO_ACCOUNTS = [
   { role: 'Doctor (Verified)', name: 'Dr. Ananya Rao', email: 'dr.ananya@denturecare.demo', icon: Stethoscope },
   { role: 'Caregiver', name: 'Meera Deshmukh', email: 'meera@denturecare.demo', icon: HeartHandshake },
   { role: 'Patient (Memory Mode)', name: 'Ramesh Deshmukh', email: 'ramesh@denturecare.demo', icon: UserCheck },
-  { role: 'Administrator', name: 'Kavita Joshi', email: 'admin@denturecare.demo', icon: ShieldCheck },
 ];
 
 export const AuthLandingPage: React.FC = () => {

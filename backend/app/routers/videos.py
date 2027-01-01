@@ -19,7 +19,7 @@ from app.models import (
 )
 from app.schemas.videos import AdminVideoCreate, AdminVideoUpdate
 from app.services.audit import record_audit_log
-from app.services.permissions import client_ip, get_current_user, require_roles
+from app.services.permissions import client_ip, get_current_user, require_super_admin
 from app.services.youtube import (
     YouTubeServiceError,
     fetch_video_metadata,
@@ -367,7 +367,7 @@ def get_video_detail(
     db: Session = Depends(get_db),
 ):
     video = db.get(EducationalVideo, video_id)
-    if not video or (not video.is_published and current_user.role != "admin"):
+    if not video or (not video.is_published and current_user.role != "SUPER_ADMIN"):
         raise HTTPException(status_code=404, detail="Video not found.")
     cats = _categories_by_id(db)
     saved_ids, completed_ids, watch_map = _user_progress_sets(db, current_user.id)
@@ -396,7 +396,7 @@ def record_video_watch(
     db: Session = Depends(get_db),
 ):
     video = db.get(EducationalVideo, video_id)
-    if not video or (not video.is_published and current_user.role != "admin"):
+    if not video or (not video.is_published and current_user.role != "SUPER_ADMIN"):
         raise HTTPException(status_code=404, detail="Video not found.")
     now = _utcnow()
     entry = (
@@ -502,7 +502,7 @@ def unmark_video_completed(
 
 @router.get("/admin/videos/status")
 def admin_video_status(
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     _ensure_categories_if_empty(db)
@@ -521,7 +521,7 @@ def admin_youtube_search(
     q: str = Query(min_length=2, max_length=160),
     max_results: int = Query(default=8, ge=1, le=15),
     refresh: bool = Query(default=False),
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     try:
@@ -551,7 +551,7 @@ def admin_youtube_search(
 @router.get("/admin/videos/youtube-preview/{youtube_video_id}")
 def admin_youtube_preview(
     youtube_video_id: str,
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
 ):
     try:
         return fetch_video_metadata(youtube_video_id)
@@ -561,7 +561,7 @@ def admin_youtube_preview(
 
 @router.get("/admin/videos")
 def admin_list_videos(
-    _admin: User = Depends(require_roles("admin")),
+    _admin: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     _ensure_categories_if_empty(db)
@@ -574,7 +574,7 @@ def admin_list_videos(
 def admin_add_video(
     payload: AdminVideoCreate,
     request: Request,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     _ensure_categories_if_empty(db)
@@ -640,7 +640,7 @@ def admin_update_video(
     video_id: str,
     payload: AdminVideoUpdate,
     request: Request,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     video = db.get(EducationalVideo, video_id)
@@ -703,7 +703,7 @@ def admin_update_video(
 def admin_delete_video(
     video_id: str,
     request: Request,
-    admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_super_admin),
     db: Session = Depends(get_db),
 ):
     video = db.get(EducationalVideo, video_id)
