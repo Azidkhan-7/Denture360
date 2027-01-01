@@ -204,6 +204,56 @@ def _safe_validation_summary(exc: Exception) -> str:
     return f"Malformed structured output: {type(exc).__name__}"
 
 
+# Compact, unbounded schema for Gemini constrained decoding (avoids FSM state-limit 400s).
+# Strict length, numeric, array-count, allergen, diet, texture, and food-DB checks remain
+# enforced server-side via GeminiDayPlanPayload.model_validate_json() and validate_day_plan_payload().
+_GEMINI_DAY_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "day_index": {"type": "INTEGER"},
+        "meals": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "meal_slot": {"type": "STRING", "enum": list(MEAL_SLOTS)},
+                    "meal_name": {"type": "STRING"},
+                    "ingredients": {
+                        "type": "ARRAY",
+                        "items": {
+                            "type": "OBJECT",
+                            "properties": {
+                                "food_key": {"type": "STRING"},
+                                "quantity_g": {"type": "NUMBER"},
+                                "prep_note": {"type": "STRING"},
+                            },
+                            "required": ["food_key", "quantity_g"],
+                        },
+                    },
+                    "instructions": {"type": "ARRAY", "items": {"type": "STRING"}},
+                    "prep_time_minutes": {"type": "INTEGER"},
+                    "serving_size": {"type": "STRING"},
+                    "texture_category": {"type": "STRING", "enum": list(TEXTURE_LABELS.keys())},
+                    "chewing_suitability_explanation": {"type": "STRING"},
+                    "suitable_alternatives": {"type": "ARRAY", "items": {"type": "STRING"}},
+                },
+                "required": [
+                    "meal_slot",
+                    "meal_name",
+                    "ingredients",
+                    "instructions",
+                    "prep_time_minutes",
+                    "serving_size",
+                    "texture_category",
+                    "chewing_suitability_explanation",
+                ],
+            },
+        },
+    },
+    "required": ["day_index", "meals"],
+}
+
+
 def _call_gemini_day(
     prompt: str,
     model_name: str,
@@ -218,7 +268,7 @@ def _call_gemini_day(
         config = types.GenerateContentConfig(
             system_instruction=_system_instruction(),
             response_mime_type="application/json",
-            response_schema=GeminiDayPlanPayload,
+            response_schema=_GEMINI_DAY_RESPONSE_SCHEMA,
             temperature=0.7,
             max_output_tokens=6144,
         )
@@ -234,11 +284,6 @@ def _call_gemini_day(
             finish_reason = str(fr) if fr is not None else None
         if finish_reason and "MAX_TOKENS" in finish_reason.upper():
             raise ValueError(f"Truncated Gemini response (finish_reason={finish_reason})")
-        if getattr(response, "parsed", None) is not None:
-            parsed = response.parsed
-            if isinstance(parsed, GeminiDayPlanPayload):
-                return parsed
-            return GeminiDayPlanPayload.model_validate(parsed)
         raw_text = (getattr(response, "text", None) or "").strip()
         if not raw_text:
             raise ValueError("Empty Gemini nutrition response.")
